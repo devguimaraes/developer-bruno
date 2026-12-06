@@ -138,6 +138,15 @@ git push origin develop
 git branch -d release/v1.1.0
 ```
 
+## Posts do blog pelo Pages CMS
+
+Os posts são editados pelo [Pages CMS](https://app.pagescms.org), configurado em `.pages.yml`. Cada post salvo vira um commit `docs(blog): ...` na branch aberta no CMS.
+
+- **Branch de trabalho:** `develop`. Ela não tem deploy na Vercel, então o post só vai ao ar no próximo `release/*`.
+- **Post urgente:** não commitar direto em `main` pelo CMS, porque pula CI e release. Salvar em `develop` e seguir o fluxo de `hotfix/*` ou `release/*`.
+- **Datas:** sempre `AAAA-MM-DD`. O seletor do CMS não lê o formato antigo `"15 NOV 2025"`.
+- **Nome do arquivo:** vem do título (`{primary}.md`) e vira a URL em `/blog/[slug]`. Conferir antes de salvar o primeiro post.
+
 ## Padrão de Commits
 
 Utilizamos [Conventional Commits](https://www.conventionalcommits.org/):

@@ -1,6 +1,6 @@
 ---
 title: "CSS Grid Moderno: Técnicas Avançadas de Layout"
-date: "15 NOV 2025"
+date: "2025-11-15"
 readTime: "5 min"
 tags: ["CSS", "Grid", "Layout", "Responsive"]
 excerpt: "Domine CSS Grid com técnicas modernas para criar layouts responsivos e complexos sem media queries."

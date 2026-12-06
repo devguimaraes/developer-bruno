@@ -1,6 +1,6 @@
 ---
 title: "Interfaces inteligentes: como usar IA no front-end para personalizar UI em tempo real"
-date: "05 ABR 2026"
+date: "2026-04-05"
 readTime: "7 min"
 tags: ["IA", "React", "UX", "Personalização", "Acessibilidade"]
 excerpt: "Descubra como aplicar IA diretamente na interface para personalizar layouts, componentes e acessibilidade em tempo real, com exemplos práticos em React."

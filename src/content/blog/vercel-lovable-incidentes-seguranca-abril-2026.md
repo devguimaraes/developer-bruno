@@ -1,6 +1,6 @@
 ---
 title: "Vercel + Lovable: o que realmente vazou e como mitigar agora"
-date: "22 ABR 2026"
+date: "2026-04-22"
 readTime: "8 min"
 tags: ["Segurança", "Vercel", "Lovable", "OAuth", "Incidentes"]
 excerpt: "Uma análise direta dos incidentes recentes envolvendo Vercel e Lovable, com foco em clarificação técnica e plano prático de mitigação em 24h, 7 dias e 30 dias."
