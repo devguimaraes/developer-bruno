@@ -1,13 +1,21 @@
 ---
 title: "Vercel + Lovable: o que realmente vazou e como mitigar agora"
-date: "2026-04-22"
-readTime: "8 min"
-tags: ["Segurança", "Vercel", "Lovable", "OAuth", "Incidentes"]
-excerpt: "Uma análise direta dos incidentes recentes envolvendo Vercel e Lovable, com foco em clarificação técnica e plano prático de mitigação em 24h, 7 dias e 30 dias."
-image: "/uploads/blog/incident-timeline-abril-2026.svg"
+date: 2026-04-22
+excerpt: >-
+  Uma análise direta dos incidentes recentes envolvendo Vercel e Lovable, com
+  foco em clarificação técnica e plano prático de mitigação em 24h, 7 dias e 30
+  dias.
+readTime: 8 min
+tags:
+  - Segurança
+  - Vercel
+  - Lovable
+  - OAuth
+  - Incidentes
+author: Bruno Guimarães
+image: /uploads/blog/incident-timeline-abril-2026.svg
 featured: true
 ---
-
 # Vercel + Lovable: o que realmente vazou e como mitigar agora
 
 ![Linha do tempo dos incidentes de abril de 2026](/uploads/blog/incident-timeline-abril-2026.svg)
@@ -95,13 +103,15 @@ A leitura correta não é "duas empresas hackeadas do mesmo jeito".
 
 A leitura correta é: **dois tipos de falha diferentes que convergem na mesma prioridade**: identidade, autorização e governança de segredos precisam estar no centro da arquitetura.
 
-Se o seu time ainda está discutindo segurança só depois do deploy, esse é o momento de virar a chave.
+Se o seu time ainda está discutindo segurança só depois do deploy, esse é o momento de virar a chave.  
+  
+Assinado: Bruno Guimãrães
 
 ---
 
 ## Fontes
 
-- Vercel Security Bulletin: <https://vercel.com/kb/bulletin/vercel-april-2026-security-incident>
-- TechCrunch (contexto adicional): <https://techcrunch.com/2026/04/20/app-host-vercel-confirms-security-incident-says-customer-data-was-stolen-via-breach-at-context-ai/>
-- The Register (cronologia do caso Lovable): <https://www.theregister.com/2026/04/20/lovable_denies_data_leak/>
-- Lovable FAQ (configuração de visibilidade): <https://lovable.dev/faq/projects/settings>
+- Vercel Security Bulletin: [https://vercel.com/kb/bulletin/vercel-april-2026-security-incident](https://vercel.com/kb/bulletin/vercel-april-2026-security-incident)
+- TechCrunch (contexto adicional): [https://techcrunch.com/2026/04/20/app-host-vercel-confirms-security-incident-says-customer-data-was-stolen-via-breach-at-context-ai/](https://techcrunch.com/2026/04/20/app-host-vercel-confirms-security-incident-says-customer-data-was-stolen-via-breach-at-context-ai/)
+- The Register (cronologia do caso Lovable): [https://www.theregister.com/2026/04/20/lovable\_denies\_data\_leak/](https://www.theregister.com/2026/04/20/lovable_denies_data_leak/)
+- Lovable FAQ (configuração de visibilidade): [https://lovable.dev/faq/projects/settings](https://lovable.dev/faq/projects/settings)
