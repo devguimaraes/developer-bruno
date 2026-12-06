@@ -1,6 +1,6 @@
 # Portfólio Bruno Guimarães
 
-Site pessoal de um desenvolvedor front-end, que apresenta cases, blog e contato. Este glossário cobre a linguagem da marca e da interface.
+Site pessoal de um desenvolvedor front-end, que apresenta cases, blog, scripts e contato. Este glossário cobre a linguagem da marca e da interface.
 
 ## Identidade
 
@@ -101,3 +101,9 @@ _Avoid_: estudo de caso, página do projeto
 **Processo**:
 O jeito como o Bruno trabalha, da conversa à entrega, mostrado na home como a mesma interface sendo feita, etapa por etapa, com as ferramentas de cada uma.
 _Avoid_: metodologia, workflow, stack
+
+## Scripts
+
+**Script**:
+Um utilitário de linha de comando publicado no site para tarefas recorrentes, com instruções de uso, código completo para cópia ou download e possíveis variantes por extensão ou sistema operacional.
+_Avoid_: snippet, gist, automação

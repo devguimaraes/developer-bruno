@@ -1,5 +1,5 @@
 import type { TranslationKey } from "@/lib/i18n";
-import { ABOUT_PATH, routeSectionId } from "./sections";
+import { ABOUT_PATH, SCRIPTS_PATH, routeSectionId } from "./sections";
 
 export type DockTone = "light" | "dark";
 
@@ -107,10 +107,14 @@ export function dockIndexFor(pathname: string, chapterId: string | null): number
   return routeToDockIndex(pathname);
 }
 
-/** Tinta sobre as páginas de papel (serviços, projetos, blog, cases, sobre), papel sobre azul e tinta. */
+/** Tinta sobre as páginas de papel (serviços, projetos, blog, cases, sobre, scripts), papel sobre azul e tinta. */
 export function dockToneFor(pathname: string, chapterId: string | null): DockTone {
   if (pathname === "/") {
     return chapterId !== null && DARK_CHAPTERS.has(chapterId) ? "dark" : "light";
   }
-  return pathname.startsWith("/blog") || routeToDockIndex(pathname) !== null ? "dark" : "light";
+  return pathname.startsWith("/blog") ||
+    pathname.startsWith(SCRIPTS_PATH) ||
+    routeToDockIndex(pathname) !== null
+    ? "dark"
+    : "light";
 }

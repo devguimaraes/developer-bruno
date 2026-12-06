@@ -1,0 +1,59 @@
+{
+  "title": "windows-11-cleanup",
+  "summary": {
+    "pt": "Detecta navegadores Chromium e Firefox automaticamente e limpa caches, arquivos temporários, caches de dev e WinSxS no Windows 11, sem tocar em senhas, cookies, sessões ou histórico.",
+    "en": "Auto-detects Chromium and Firefox browsers and cleans caches, temporary files, developer tool caches and WinSxS on Windows 11 without touching passwords, cookies, sessions or history."
+  },
+  "note": {
+    "text": {
+      "pt": "Inclui modo de simulação (-DryRun) para conferir o espaço antes de apagar, além de -SkipWinSxS, -SkipRecycleBin e -Log.",
+      "en": "Includes simulation mode (-DryRun) to inspect reclaimable space before deleting anything, plus -SkipWinSxS, -SkipRecycleBin and -Log."
+    }
+  },
+  "publishedAt": "2026-12-06",
+  "order": 1,
+  "variants": [
+    {
+      "extension": ".ps1",
+      "file": "windows-11-cleanup.ps1",
+      "lang": "powershell",
+      "runtimeLabel": "PowerShell",
+      "requirements": [
+        "PowerShell 5.1+",
+        {
+          "pt": "Administrador",
+          "en": "Administrator"
+        }
+      ],
+      "os": ["windows"],
+      "usageSteps": [
+        {
+          "text": {
+            "pt": "Baixe o arquivo windows-11-cleanup.ps1 ou copie o código e salve com extensão .ps1.",
+            "en": "Download windows-11-cleanup.ps1 or copy the code and save it with a .ps1 extension."
+          }
+        },
+        {
+          "text": {
+            "pt": "Salve o que estiver aberto em navegadores e editores, depois abra o PowerShell como Administrador na pasta do arquivo.",
+            "en": "Save open work in browsers and editors, then open PowerShell as Administrator in the script folder."
+          }
+        },
+        {
+          "text": {
+            "pt": "Rode primeiro em modo de simulação para ver o que seria limpo sem apagar nada:",
+            "en": "Run in simulation mode first to preview what would be cleaned without deleting anything:"
+          },
+          "code": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\windows-11-cleanup.ps1 -DryRun"
+        },
+        {
+          "text": {
+            "pt": "Execute a limpeza real (use -SkipWinSxS para pular a etapa demorada do DISM ou -SkipRecycleBin para manter a Lixeira):",
+            "en": "Run the cleanup (add -SkipWinSxS to skip the slow DISM step or -SkipRecycleBin to keep the Recycle Bin):"
+          },
+          "code": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\windows-11-cleanup.ps1"
+        }
+      ]
+    }
+  ]
+}

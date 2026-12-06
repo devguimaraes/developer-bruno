@@ -23,14 +23,14 @@ beforeEach(() => {
 });
 
 describe("SiteHeader", () => {
-  it("tem a assinatura e as cinco seções no menu principal", () => {
+  it("tem a assinatura e as seis entradas no menu principal", () => {
     render(<SiteHeader />);
     expect(screen.getByRole("link", { name: "Bruno Guimarães, início" })).toBeTruthy();
     const nav = screen.getByRole("navigation", { name: "Principal" });
     const items = within(nav)
       .getAllByRole("link")
       .map(link => link.textContent);
-    expect(items).toEqual(["Projetos", "Processo", "Sobre", "Blog", "Contato"]);
+    expect(items).toEqual(["Projetos", "Processo", "Sobre", "Blog", "Scripts", "Contato"]);
   });
 
   it("marca só a seção atual com aria-current", () => {
@@ -47,6 +47,7 @@ describe("SiteHeader", () => {
     render(<SiteHeader />);
     expect(screen.getByRole("link", { name: "Contato" }).getAttribute("href")).toBe("/#contato");
     expect(screen.getByRole("link", { name: "Sobre" }).getAttribute("href")).toBe("/sobre");
+    expect(screen.getByRole("link", { name: "Scripts" }).getAttribute("href")).toBe("/scripts");
   });
 
   it("na página Sobre, o link Sobre é a página atual", () => {

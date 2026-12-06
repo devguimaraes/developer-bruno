@@ -14,8 +14,10 @@ describe("SiteFooter", () => {
     expect(screen.getByRole("link", { name: "Bruno Guimarães, início" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Copiar e-mail" })).toBeTruthy();
 
+    const scriptsLink = screen.getByRole("link", { name: /Scripts/ });
     const github = screen.getByRole("link", { name: /GitHub/ });
     const linkedin = screen.getByRole("link", { name: /LinkedIn/ });
+    expect(scriptsLink.getAttribute("href")).toBe("/scripts");
     expect(github.getAttribute("href")).toContain("github.com");
     expect(linkedin.getAttribute("href")).toContain("linkedin.com");
     expect(screen.queryByRole("link", { name: /Instagram/ })).toBeNull();
