@@ -104,8 +104,6 @@ A leitura correta não é "duas empresas hackeadas do mesmo jeito".
 A leitura correta é: **dois tipos de falha diferentes que convergem na mesma prioridade**: identidade, autorização e governança de segredos precisam estar no centro da arquitetura.
 
 Se o seu time ainda está discutindo segurança só depois do deploy, esse é o momento de virar a chave.  
-  
-Assinado: Bruno Guimãrães
 
 ---
 
