@@ -8,8 +8,15 @@ import {
 } from "./dock-map";
 
 describe("DOCK_ITEMS", () => {
-  it("são quatro, na ordem do trilho: Início, Sobre, Serviços, Projetos", () => {
-    expect(DOCK_ITEMS.map(item => item.id)).toEqual(["home", "about", "services", "projects"]);
+  it("são seis, três de cada lado do Giro: Início, Sobre, Serviços, Projetos, Blog, Contato", () => {
+    expect(DOCK_ITEMS.map(item => item.id)).toEqual([
+      "home",
+      "about",
+      "services",
+      "projects",
+      "blog",
+      "contact",
+    ]);
   });
 
   it("Serviços leva para a home e Sobre para a sua página", () => {
@@ -17,6 +24,8 @@ describe("DOCK_ITEMS", () => {
     expect(hrefs).toMatchObject({
       services: "/#servicos",
       about: "/sobre",
+      blog: "/blog",
+      contact: "/#contato",
     });
   });
 });
@@ -30,9 +39,9 @@ describe("chapterToDockIndex", () => {
     expect(chapterToDockIndex("sobre")).toBe(1);
   });
 
-  it("blog, contato e fim não têm ícone: nenhum fica aceso", () => {
-    expect(chapterToDockIndex("blog")).toBeNull();
-    expect(chapterToDockIndex("contato")).toBeNull();
+  it("blog e contato têm o seu ícone, e o fim não tem nenhum", () => {
+    expect(chapterToDockIndex("blog")).toBe(4);
+    expect(chapterToDockIndex("contato")).toBe(5);
     expect(chapterToDockIndex("fim")).toBeNull();
   });
 
@@ -42,10 +51,10 @@ describe("chapterToDockIndex", () => {
 });
 
 describe("routeToDockIndex", () => {
-  it("os cases acendem Projetos e o blog não acende nenhum", () => {
+  it("os cases acendem Projetos e o blog acende Blog", () => {
     expect(routeToDockIndex("/projetos/atlas")).toBe(3);
-    expect(routeToDockIndex("/blog")).toBeNull();
-    expect(routeToDockIndex("/blog/meu-post")).toBeNull();
+    expect(routeToDockIndex("/blog")).toBe(4);
+    expect(routeToDockIndex("/blog/meu-post")).toBe(4);
   });
 
   it("a página Sobre acende Sobre, em tinta por ser página de papel", () => {
@@ -54,8 +63,11 @@ describe("routeToDockIndex", () => {
     expect(dockToneFor("/sobre", null)).toBe("dark");
   });
 
-  it("só Sobre abre a própria página a partir da home", () => {
-    expect(DOCK_ITEMS.filter(item => item.opensPage).map(item => item.id)).toEqual(["about"]);
+  it("Sobre e Blog abrem a própria página a partir da home", () => {
+    expect(DOCK_ITEMS.filter(item => item.opensPage).map(item => item.id)).toEqual([
+      "about",
+      "blog",
+    ]);
   });
 
   it("a home e as outras rotas não têm ícone próprio", () => {
@@ -71,7 +83,7 @@ describe("dockIndexFor", () => {
   });
 
   it("fora da home a rota vale e o capítulo é ignorado", () => {
-    expect(dockIndexFor("/blog/post", "projetos")).toBeNull();
+    expect(dockIndexFor("/blog/post", "projetos")).toBe(4);
     expect(dockIndexFor("/projetos/atlas", null)).toBe(3);
   });
 

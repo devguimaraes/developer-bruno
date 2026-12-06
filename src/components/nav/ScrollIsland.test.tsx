@@ -142,6 +142,18 @@ describe("ScrollIslandView", () => {
     expect(giro?.classList.contains("is-hop")).toBe(false);
   });
 
+  it("deixa um atalho de contato sempre à vista, com o menu aberto ou fechado", () => {
+    const { rerender } = render(
+      <ScrollIslandView progress={10} label="// projetos" direction={0} />
+    );
+    expect(screen.getByRole("link", { name: "Contato" })).toHaveAttribute("href", "/#contato");
+    rerender(<ScrollIslandView progress={10} label="// projetos" direction={0} menuOpen />);
+    expect(screen.getAllByRole("link", { name: "Contato" })[0]).toHaveAttribute(
+      "href",
+      "/#contato"
+    );
+  });
+
   it("o botão do menu anuncia o estado e vira fechar quando aberto", () => {
     const { rerender } = render(
       <ScrollIslandView progress={10} label="// projetos" direction={0} />

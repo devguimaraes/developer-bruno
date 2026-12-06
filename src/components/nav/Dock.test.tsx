@@ -51,10 +51,10 @@ afterEach(() => {
   });
 });
 
-const NAMES = ["Início", "Sobre", "Serviços", "Projetos"];
+const NAMES = ["Início", "Sobre", "Serviços", "Projetos", "Blog", "Contato"];
 
 describe("DockView", () => {
-  it("tem os quatro ícones na ordem, com o ativo marcado com aria-current=page", () => {
+  it("tem os seis ícones na ordem, com o ativo marcado com aria-current=page", () => {
     render(<DockView activeIndex={3} tone="dark" progress={40} />);
     const nav = screen.getByRole("navigation", { name: "Navegação" });
     const links = within(nav).getAllByRole("link");
@@ -64,16 +64,18 @@ describe("DockView", () => {
       null,
       null,
       "page",
+      null,
+      null,
     ]);
   });
 
-  it("deixa o Giro no meio, com dois ícones de cada lado", () => {
+  it("deixa o Giro no meio, com três ícones de cada lado", () => {
     const { container } = render(<DockView activeIndex={0} tone="dark" progress={40} />);
     const children = [...(container.querySelector(".g-dock")?.children ?? [])];
     const order = children
       .filter(el => el.matches(".g-dock__item, .g-dock__hub"))
       .map(el => (el.matches(".g-dock__hub") ? "giro" : el.getAttribute("aria-label")));
-    expect(order).toEqual(["Início", "Sobre", "giro", "Serviços", "Projetos"]);
+    expect(order).toEqual(["Início", "Sobre", "Serviços", "giro", "Projetos", "Blog", "Contato"]);
   });
 
   it("mantém aria-label acessível sem texto visível embaixo dos ícones", () => {
@@ -85,14 +87,13 @@ describe("DockView", () => {
     expect(labels).toEqual(NAMES);
   });
 
-  it("leva Serviços para a home e Sobre para a sua página, sem Blog nem Contato", () => {
+  it("leva Serviços para a home e Sobre para a sua página, e Contato para o capítulo da home", () => {
     render(<DockView activeIndex={0} tone="light" progress={0} />);
     const href = (name: string) => screen.getByRole("link", { name }).getAttribute("href");
     expect(href("Início")).toBe("/");
     expect(href("Serviços")).toBe("/#servicos");
     expect(href("Sobre")).toBe("/sobre");
-    expect(screen.queryByRole("link", { name: "Blog" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Contato" })).toBeNull();
+    expect(href("Contato")).toBe("/#contato");
   });
 
   it("a superfície do trilho vem do tom", () => {
@@ -174,8 +175,8 @@ describe("DockView", () => {
     expect(container.querySelector(".g-dock__tag")?.textContent).toBe("// início");
   });
 
-  it("renderiza os quatro ícones animados dentro das placas e anima só ao ativar sem reducedMotion", () => {
-    const controlsList = Array.from({ length: 4 }, () => ({
+  it("renderiza os seis ícones animados dentro das placas e anima só ao ativar sem reducedMotion", () => {
+    const controlsList = Array.from({ length: 6 }, () => ({
       start: vi.fn(),
       stop: vi.fn(),
       set: vi.fn(),
@@ -183,10 +184,10 @@ describe("DockView", () => {
     let index = 0;
     const useAnimationSpy = vi
       .spyOn(framerMotion, "useAnimation")
-      .mockImplementation(() => controlsList[index++ % 4] as never);
+      .mockImplementation(() => controlsList[index++ % 6] as never);
 
     const { container, rerender } = render(<DockView activeIndex={0} tone="light" progress={0} />);
-    expect(container.querySelectorAll(".g-dock__plate .g-dock__ico svg")).toHaveLength(4);
+    expect(container.querySelectorAll(".g-dock__plate .g-dock__ico svg")).toHaveLength(6);
     expect(controlsList[2].start).not.toHaveBeenCalled();
 
     // Ativa Serviços (índice 2): Serviços anima e Início (índice 0) volta ao normal.
@@ -223,10 +224,10 @@ describe("Dock", () => {
     expect(container.querySelector(".g-dock")?.getAttribute("data-tone")).toBe("dark");
   });
 
-  it("no blog nenhum ícone acende e o trilho é de tinta; num case acende Projetos", () => {
+  it("no blog acende Blog e o trilho é de tinta; num case acende Projetos", () => {
     vi.mocked(useScrollState).mockReturnValue({ ...SCROLL, pathname: "/blog/post-x" });
     const { container, unmount } = render(<Dock />);
-    expect(container.querySelector("[aria-current]")).toBeNull();
+    expect(screen.getByRole("link", { name: "Blog" }).getAttribute("aria-current")).toBe("page");
     expect(container.querySelector(".g-dock")?.getAttribute("data-tone")).toBe("dark");
     unmount();
 

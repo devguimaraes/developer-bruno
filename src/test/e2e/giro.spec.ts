@@ -185,19 +185,19 @@ test.describe("Trilho de ícones", () => {
     await expect(page.locator(".g-dock")).toHaveAttribute("data-tone", "light");
   });
 
-  test("Deve ter quatro ícones com o Giro no meio, e acender Projetos no case", async ({
+  test("Deve ter seis ícones com o Giro no meio, e acender Blog no blog e Projetos no case", async ({
     page,
   }) => {
     await page.goto("/blog");
     await waitForHydration(page);
     const dock = page.locator(".g-dock");
-    await expect(dock.getByRole("link")).toHaveCount(4);
-    await expect(current(page)).toHaveCount(0);
+    await expect(dock.getByRole("link")).toHaveCount(6);
+    await expect(current(page)).toHaveAttribute("aria-label", "Blog");
     await expect(dock).toHaveAttribute("data-tone", "dark");
     await expect(dock).toHaveAttribute("data-stage", "false");
     await expect(page.locator(".g-dock__hub + .g-dock__item")).toHaveAttribute(
       "aria-label",
-      "Serviços"
+      "Projetos"
     );
     await expect(page.locator(".g-dock .g-giro")).toBeVisible();
 
