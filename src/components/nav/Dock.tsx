@@ -15,6 +15,8 @@ import { useNavigating } from "@/components/loader/navigation-state";
 import { CogIcon } from "@/components/ui/cog";
 import { FolderCodeIcon } from "@/components/ui/folder-code";
 import { HomeIcon } from "@/components/ui/home";
+import { MailIcon } from "@/components/ui/mail";
+import { NewspaperIcon } from "@/components/ui/newspaper";
 import { UserIcon } from "@/components/ui/user";
 import { useGiroOnStage } from "@/hooks/useGiroOnStage";
 import { useLocale } from "@/hooks/useLocale";
@@ -34,7 +36,7 @@ const COVER_FADE_MS = 240;
 const COVER_FADE_DELAY_MS = 320;
 // Logo depois de montar o estado ainda vai da home para a página real: o aviso do capítulo espera.
 const SETTLE_MS = 1200;
-// O Giro fica no meio e divide o trilho: dois ícones de cada lado.
+// O Giro fica no meio e divide o trilho: três ícones de cada lado.
 const GIRO_AFTER = DOCK_ITEMS.length / 2;
 
 interface AnimatedIconHandle {
@@ -51,6 +53,8 @@ const DOCK_ICONS: Readonly<Record<DockItem["id"], DockIconComponent>> = {
   about: UserIcon,
   services: CogIcon,
   projects: FolderCodeIcon,
+  blog: NewspaperIcon,
+  contact: MailIcon,
 };
 
 function DockNavItem({

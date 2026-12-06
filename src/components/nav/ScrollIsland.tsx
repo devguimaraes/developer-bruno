@@ -1,5 +1,5 @@
 import { type Ref, useCallback, useRef, useState, useSyncExternalStore } from "react";
-import { Menu, X } from "lucide-react";
+import { Mail, Menu, X } from "lucide-react";
 import { Giro } from "@/components/brand/Giro";
 import type { GiroState } from "@/components/brand/giro-states";
 import { IconButton } from "@/components/giro/Button";
@@ -12,7 +12,7 @@ import { SectionMenu } from "./SectionMenu";
 import { useMenuDismiss } from "./useMenuDismiss";
 import { resolveNavGiro, useGiroEggs } from "./useGiroEggs";
 import { type DockTone, dockToneFor } from "./dock-map";
-import { HOME_SECTIONS, SECTION_IDS, islandLabel, routeSectionId } from "./sections";
+import { CONTACT_HREF, HOME_SECTIONS, SECTION_IDS, islandLabel, routeSectionId } from "./sections";
 import { type DirectedMoment, useDirectedMoment } from "./giro-director";
 import { useCursorLook } from "./useCursorLook";
 import { type PeekPose, peekKey, peekStyle, usePeek } from "./usePeek";
@@ -103,6 +103,14 @@ export function ScrollIslandView({
           />
         </span>
         <span className="g-island__label">{label}</span>
+        <a
+          className="g-icon-button g-island__contact"
+          href={CONTACT_HREF}
+          aria-label={t(locale, "menu.contact")}
+          onClick={onNavigate}
+        >
+          <Mail className="g-icon" aria-hidden="true" />
+        </a>
         <IconButton
           id={TOGGLE_ID}
           aria-expanded={menuOpen}

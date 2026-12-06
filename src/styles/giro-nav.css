@@ -262,10 +262,10 @@
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  width: min(calc(100% - 24px), 296px);
+  width: min(calc(100% - 24px), 352px);
   height: var(--dock-h);
   margin-inline: auto;
-  padding: 0 8px;
+  padding: 0 4px;
   border-radius: 29px;
   color: var(--dock-fg);
   transition: color 260ms linear;
@@ -354,9 +354,9 @@
    dentro dele. */
 .g-dock__hub {
   flex: none;
-  width: 58px;
+  width: 56px;
   height: 58px;
-  margin: 0 6px;
+  margin: 0 3px;
 }
 .g-dock__tag {
   position: absolute;

@@ -197,7 +197,15 @@ export function HomeProjects() {
                     aria-hidden="true"
                   />
                 </span>
-                <span className="pj-url">{projectHost(project.live)}</span>
+                <a
+                  className="pj-url"
+                  href={project.live}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${projectHost(project.live)}, ${t(locale, "projects.visit_site")}`}
+                >
+                  <span className="pj-url__host">{projectHost(project.live)}</span>
+                </a>
                 <span className="pj-live">
                   <i aria-hidden="true" />
                   {t(locale, "case.page.facts.live")}

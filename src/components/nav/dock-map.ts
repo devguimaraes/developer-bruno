@@ -4,7 +4,7 @@ import { ABOUT_PATH, routeSectionId } from "./sections";
 export type DockTone = "light" | "dark";
 
 export interface DockItem {
-  id: "home" | "services" | "projects" | "about";
+  id: "home" | "about" | "services" | "projects" | "blog" | "contact";
   href: string;
   labelKey: TranslationKey;
   /** id do capítulo na home: na própria home o toque salta para ele em vez de trocar de página. */
@@ -16,8 +16,8 @@ export interface DockItem {
 }
 
 /**
- * Os quatro ícones do trilho, na ordem em que aparecem: dois de cada lado do Giro. No celular,
- * Blog e Contato ficam nos rodapés e nos capítulos da home.
+ * Os seis ícones do trilho, na ordem em que aparecem: três de cada lado do Giro. Contato fica
+ * sempre a um toque, em qualquer capítulo (#126).
  */
 export const DOCK_ITEMS: readonly DockItem[] = [
   {
@@ -49,22 +49,39 @@ export const DOCK_ITEMS: readonly DockItem[] = [
     sectionId: "projetos",
     cover: "papel",
   },
+  {
+    id: "blog",
+    href: "/blog",
+    labelKey: "menu.blog",
+    sectionId: "blog",
+    cover: "papel",
+    opensPage: true,
+  },
+  {
+    id: "contact",
+    href: "/#contato",
+    labelKey: "menu.contact",
+    sectionId: "contato",
+    cover: "azul",
+  },
 ];
 
 const HOME_ICON = 0;
 const ABOUT_ICON = 1;
 const SERVICES_ICON = 2;
 const PROJECTS_ICON = 3;
+const BLOG_ICON = 4;
+const CONTACT_ICON = 5;
 
-// Blog, contato e fim não têm ícone no trilho: nesses capítulos nenhum fica aceso.
+// O fim não tem ícone no trilho: nele nenhum fica aceso.
 const CHAPTER_ICON: Readonly<Record<string, number | null>> = {
   hero: HOME_ICON,
   servicos: SERVICES_ICON,
   projetos: PROJECTS_ICON,
   processo: PROJECTS_ICON,
   sobre: ABOUT_ICON,
-  blog: null,
-  contato: null,
+  blog: BLOG_ICON,
+  contato: CONTACT_ICON,
   fim: null,
 };
 
@@ -79,6 +96,7 @@ export function chapterToDockIndex(chapterId: string): number | null {
 /** Ícone de uma rota fora da home, ou null se a rota não tem ícone próprio. */
 export function routeToDockIndex(pathname: string): number | null {
   if (pathname.startsWith("/projetos")) return PROJECTS_ICON;
+  if (pathname.startsWith("/blog")) return BLOG_ICON;
   if (routeSectionId(pathname) === "sobre") return ABOUT_ICON;
   return null;
 }

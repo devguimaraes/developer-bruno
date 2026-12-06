@@ -33,6 +33,9 @@ export const HOME_SECTIONS: readonly HomeSection[] = [
   { id: "contato", menuKey: "menu.contact", labelKey: "contact.label", inMenu: true },
 ];
 
+/** Destino do atalho de contato da ilha de rolagem. */
+export const CONTACT_HREF = "/#contato";
+
 export const SECTION_IDS: readonly string[] = HOME_SECTIONS.map(section => section.id);
 
 /** Destino do link de uma seção: a página própria, ou o capítulo na home. */
