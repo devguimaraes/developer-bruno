@@ -1,0 +1,299 @@
+/* Capas dos projetos (#141): ProjectCover em src/components/projects/covers/.
+   O quadro vem de data-frame no <svg>. Cada capa declara os valores dos três quadros em variáveis:
+   o padrão é o quadro 3 (pronto), [data-frame="2"] é o gesto e [data-frame="1"] é o vazio. "intro"
+   é o quadro antes de a cena decidir: vale o 1 com html[data-scenes="on"] e o 3 sem, então o HTML
+   pré-renderizado já sai certo e o movimento reduzido só vê o quadro final.
+   As peças leem as variáveis, e a transição age quando elas mudam. */
+
+.capa {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  /* Giro da capa: igual em todas. */
+  --cg-rot: 45deg;
+  --cg-dash: 70 207;
+  --cg-eyes: 0;
+  --cg-happy: 1;
+}
+
+.capa[data-frame="2"] {
+  --cg-rot: -90deg;
+  --cg-dash: 60 217;
+  --cg-eyes: 1;
+  --cg-happy: 0;
+}
+
+.capa[data-frame="1"],
+[data-scenes="on"] .capa[data-frame="intro"] {
+  --cg-rot: -62deg;
+  --cg-dash: 240 37;
+  --cg-eyes: 1;
+  --cg-happy: 0;
+}
+
+.capa--azul {
+  background: var(--azul-sinal);
+}
+.capa--tinta {
+  background: var(--tinta);
+}
+.capa--papel {
+  background: var(--papel);
+}
+
+.capa-mono {
+  font-family: var(--font-mono);
+}
+.capa-sans {
+  font-family: var(--font-sans);
+}
+
+.capa-giro__arc {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(var(--cg-rot));
+  stroke-dasharray: var(--cg-dash);
+}
+.capa-giro__eyes {
+  opacity: var(--cg-eyes);
+}
+.capa-giro__happy {
+  opacity: var(--cg-happy);
+}
+
+.capa-cursor {
+  transform: translate(var(--cur));
+}
+
+/* Um texto por quadro (PerFrame). */
+.capa-f1,
+.capa-f2 {
+  display: none;
+}
+.capa[data-frame="2"] .capa-f2,
+.capa[data-frame="1"] .capa-f1,
+[data-scenes="on"] .capa[data-frame="intro"] .capa-f1 {
+  display: inline;
+}
+.capa[data-frame="2"] .capa-f3,
+.capa[data-frame="1"] .capa-f3,
+[data-scenes="on"] .capa[data-frame="intro"] .capa-f3 {
+  display: none;
+}
+
+/* Rótulos de canto e legenda: no celular virariam texto de 4px. */
+@media (max-width: 768px) {
+  .capa-label {
+    display: none;
+  }
+}
+
+/* Estúdio Entre: o card sai do "+ Evento" e cai no sábado. */
+.capa--estudio-entre {
+  --cur: 1090.8px, 740px;
+  --ce-card: translate(0px, 0px) rotate(0deg) scale(1);
+  --ce-card-op: 1;
+  --ce-lift: 0;
+  --ce-slot: 0;
+  --ce-sel: 1;
+}
+.capa--estudio-entre[data-frame="2"] {
+  --cur: 1142.8px, 522px;
+  --ce-card: translate(70px, -190px) rotate(-6deg) scale(1);
+  --ce-lift: 1;
+  --ce-slot: 1;
+  --ce-sel: 0;
+}
+.capa--estudio-entre[data-frame="1"],
+[data-scenes="on"] .capa--estudio-entre[data-frame="intro"] {
+  --cur: 1200px, 214px;
+  --ce-card: translate(110px, -460px) rotate(0deg) scale(0.3);
+  --ce-card-op: 0;
+  --ce-lift: 0;
+  --ce-slot: 1;
+  --ce-sel: 0;
+}
+.ce-card {
+  transform-origin: 1066.8px 700px;
+  transform: var(--ce-card);
+  opacity: var(--ce-card-op);
+}
+.ce-lift {
+  opacity: var(--ce-lift);
+}
+.ce-slot {
+  opacity: var(--ce-slot);
+}
+.ce-sel {
+  opacity: var(--ce-sel);
+}
+
+/* Atlas: o cursor para no Rio e as rotas saem dele. */
+.capa--atlas-marine-solutions {
+  --cur: 774px, 594px;
+  --ca-off: 0;
+  --ca-ring: 1;
+  --ca-tip: 1;
+}
+.capa--atlas-marine-solutions[data-frame="2"] {
+  --cur: 806px, 626px;
+  --ca-off: 0.55;
+  --ca-tip: 0;
+}
+.capa--atlas-marine-solutions[data-frame="1"],
+[data-scenes="on"] .capa--atlas-marine-solutions[data-frame="intro"] {
+  --cur: 1016px, 736px;
+  --ca-off: 1;
+  --ca-ring: 0;
+  --ca-tip: 0;
+}
+.ca-routes path {
+  stroke-dashoffset: var(--ca-off);
+}
+.ca-ring {
+  opacity: var(--ca-ring);
+}
+.ca-tip {
+  opacity: var(--ca-tip);
+}
+
+/* Agência Multi BR: medir, e os três anéis enchem até "bom". 227 é a volta do anel (r 36). */
+.capa--agencia-multi-br {
+  --cur: 1270px, 578px;
+  --cm-r1: 0;
+  --cm-r2: 0;
+  --cm-r3: 0;
+  --cm-dot: var(--lima);
+}
+.capa--agencia-multi-br[data-frame="2"] {
+  --cur: 1248px, 542px;
+  --cm-r1: 69;
+  --cm-r2: 117;
+  --cm-r3: 157;
+}
+.capa--agencia-multi-br[data-frame="1"],
+[data-scenes="on"] .capa--agencia-multi-br[data-frame="intro"] {
+  --cur: 1264px, 594px;
+  --cm-r1: 227;
+  --cm-r2: 227;
+  --cm-r3: 227;
+  --cm-dot: var(--grafite);
+}
+.cm-ring--1 {
+  stroke-dashoffset: var(--cm-r1);
+}
+.cm-ring--2 {
+  stroke-dashoffset: var(--cm-r2);
+}
+.cm-ring--3 {
+  stroke-dashoffset: var(--cm-r3);
+}
+.cm-dot {
+  fill: var(--cm-dot);
+}
+
+/* Movies Bremen: a verificação de idade some e aparece "Zugang bestätigt". */
+.capa--movies-bremen {
+  --cur: 1220px, 760px;
+  --cv-dim: 0;
+  --cv-dlg: 0;
+  --cv-ok: 1;
+  --cv-btn: var(--azul-sinal);
+}
+.capa--movies-bremen[data-frame="2"] {
+  --cur: 922px, 567px;
+  --cv-dim: 0.72;
+  --cv-dlg: 1;
+  --cv-ok: 0;
+  --cv-btn: var(--tinta);
+}
+.capa--movies-bremen[data-frame="1"],
+[data-scenes="on"] .capa--movies-bremen[data-frame="intro"] {
+  --cur: 956px, 615px;
+  --cv-dim: 0.72;
+  --cv-dlg: 1;
+  --cv-ok: 0;
+}
+.cv-dim {
+  opacity: var(--cv-dim);
+}
+.cv-dlg {
+  opacity: var(--cv-dlg);
+}
+.cv-ok {
+  opacity: var(--cv-ok);
+}
+.cv-btn {
+  fill: var(--cv-btn);
+}
+
+/* Danila Rizo Palmieri: o horário vai até o expediente comum e o botão acende. */
+.capa--danila-rizo-palmieri {
+  --cd-knob: 1110.4px;
+  --cd-win: 1;
+  --cd-dot: var(--lima);
+  --cd-btn: 1;
+}
+.capa--danila-rizo-palmieri[data-frame="2"] {
+  --cd-knob: 1071.9px;
+  --cd-win: 0;
+  --cd-dot: var(--nevoa-tinta);
+  --cd-btn: 0.3;
+}
+.capa--danila-rizo-palmieri[data-frame="1"],
+[data-scenes="on"] .capa--danila-rizo-palmieri[data-frame="intro"] {
+  --cd-knob: 1033.3px;
+  --cd-win: 0;
+  --cd-dot: var(--grafite);
+  --cd-btn: 0.3;
+}
+.cd-knob {
+  transform: translateX(var(--cd-knob));
+}
+.cd-win {
+  opacity: var(--cd-win);
+}
+.cd-dot {
+  fill: var(--cd-dot);
+}
+.cd-btn {
+  opacity: var(--cd-btn);
+}
+
+/* O gesto: o cursor leva a peça (quadro 2) e solta (quadro 3). Só com as cenas ligadas, então o
+   movimento reduzido troca de quadro sem animar. */
+[data-scenes="on"] .capa :is(.capa-cursor, .ce-card, .cd-knob) {
+  transition:
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease;
+}
+[data-scenes="on"]
+  .capa
+  :is(
+    .ce-lift,
+    .ce-slot,
+    .ce-sel,
+    .ca-ring,
+    .ca-tip,
+    .cv-dim,
+    .cv-dlg,
+    .cv-ok,
+    .cd-win,
+    .cd-btn,
+    .capa-giro__eyes,
+    .capa-giro__happy
+  ) {
+  transition: opacity 0.35s ease;
+}
+[data-scenes="on"] .capa :is(.ca-routes path, .cm-ring--1, .cm-ring--2, .cm-ring--3) {
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.33, 1, 0.68, 1);
+}
+[data-scenes="on"] .capa :is(.cm-dot, .cd-dot, .cv-btn) {
+  transition: fill 0.25s ease;
+}
+[data-scenes="on"] .capa .capa-giro__arc {
+  transition:
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-dasharray 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}

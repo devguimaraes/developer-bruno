@@ -77,13 +77,9 @@
 .case-hero__photo {
   width: 100%;
   margin: 8px 0 0;
-}
-.case-hero__photo img {
-  display: block;
-  width: 100%;
-  height: auto;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
   border-radius: var(--radius-lg);
-  background: var(--s-raised);
 }
 
 .case-body {

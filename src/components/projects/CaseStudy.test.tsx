@@ -34,9 +34,9 @@ describe("CaseStudy", () => {
       expect(screen.getByText(item)).toBeInTheDocument();
     }
     expect(container.querySelector(".g-stat")).toBeNull();
-    expect(container.querySelector(".case-hero__photo img")).toHaveAttribute(
-      "fetchpriority",
-      "high"
+    expect(container.querySelector(".case-hero__photo [role='img']")).toHaveAttribute(
+      "aria-label",
+      expect.stringMatching(/^Capa do Estúdio Entre/)
     );
   });
 

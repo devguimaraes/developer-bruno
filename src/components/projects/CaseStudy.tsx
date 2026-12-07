@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Giro } from "@/components/brand/Giro";
 import { ArrowLink, ButtonLink } from "@/components/giro/Button";
 import { SectionHeader } from "@/components/giro/SectionHeader";
+import type { CoverMode } from "@/components/projects/covers/cover-frame";
+import { ProjectCover } from "@/components/projects/covers/ProjectCover";
 import { homeCases, type Project } from "@/data/projects";
 import { useLocale } from "@/hooks/useLocale";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -10,6 +12,9 @@ import { type TranslationKey, t } from "@/lib/i18n";
 import { setPageGiro } from "@/lib/page-giro";
 
 const SECTIONS = ["contexto", "problema", "solucao", "resultado"] as const;
+
+/** Quanto a capa do topo espera a tela de carregamento sair antes de tocar o gesto. */
+const LOADER_WAIT_MS = 8000;
 type SectionId = (typeof SECTIONS)[number];
 
 const SECTION_STATE = {
@@ -62,11 +67,11 @@ export default function CaseStudy({ project }: CaseStudyProps) {
   const locale = useLocale();
   const reducedMotion = useReducedMotion();
   const [active, setActive] = useState<SectionId>("contexto");
+  const [heroCoverMode, setHeroCoverMode] = useState<CoverMode>("intro");
 
   const caseIndex = homeCases.findIndex(item => item.slug === project.slug);
   const nextCase =
     caseIndex >= 0 && caseIndex < homeCases.length - 1 ? homeCases[caseIndex + 1] : null;
-  const photo = project.bannerImage ?? project.image;
   const diagram = project.solution.diagram;
   const needs = project.problem.needs;
   const resultTitle = project.result.title;
@@ -81,6 +86,35 @@ export default function CaseStudy({ project }: CaseStudyProps) {
   ];
   if (liveUrl) facts.push({ key: "live", value: linkFact(liveUrl) });
   if (githubUrl) facts.push({ key: "code", value: linkFact(githubUrl) });
+
+  // A capa toca o gesto uma vez ao abrir, depois da tela de carregamento (html[data-loader]) sair.
+  // Sem cenas (movimento reduzido) fica no quadro final. Se o loader não sair em LOADER_WAIT_MS,
+  // o gesto toca mesmo assim, para a capa não ficar presa no quadro vazio.
+  useEffect(() => {
+    const html = document.documentElement;
+    if (html.dataset.scenes !== "on") {
+      setHeroCoverMode("done");
+      return;
+    }
+    if (!html.hasAttribute("data-loader")) {
+      setHeroCoverMode("play");
+      return;
+    }
+    const play = () => {
+      observer.disconnect();
+      window.clearTimeout(fallback);
+      setHeroCoverMode("play");
+    };
+    const observer = new MutationObserver(() => {
+      if (!html.hasAttribute("data-loader")) play();
+    });
+    observer.observe(html, { attributes: true, attributeFilter: ["data-loader"] });
+    const fallback = window.setTimeout(play, LOADER_WAIT_MS);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(fallback);
+    };
+  }, []);
 
   useEffect(() => {
     setPageGiro(SECTION_STATE[active]);
@@ -149,8 +183,7 @@ export default function CaseStudy({ project }: CaseStudyProps) {
             ))}
           </dl>
           <figure className="case-hero__photo">
-            {/* React 18 não repassa fetchPriority. O atributo em minúsculo entra no HTML. */}
-            <img src={photo} alt={project.title} decoding="async" {...{ fetchpriority: "high" }} />
+            <ProjectCover slug={project.slug} locale={locale} mode={heroCoverMode} />
           </figure>
         </header>
 

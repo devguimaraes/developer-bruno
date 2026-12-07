@@ -72,6 +72,17 @@ export function calcProjectBeatTime(progress: number, count: number): number {
 }
 
 /**
+ * Janela ativa numa batida de calcProjectBeatTime: -1 antes da primeira, o índice da janela que
+ * acabou de entrar, ou `count` com a pilha deitada (nenhuma de frente).
+ */
+export function calcProjectActive(beatTime: number, count: number): number {
+  const { t0, step, tTilt } = projectTimeline(count);
+  if (beatTime < t0) return -1;
+  if (beatTime >= tTilt) return count;
+  return Math.min(count - 1, Math.floor((beatTime - t0) / step));
+}
+
+/**
  * Onde o Giro deve estar para um progresso do capítulo (0 a 1). Função pura da rolagem:
  * subir e descer dão a mesma chave.
  */

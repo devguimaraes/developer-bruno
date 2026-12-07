@@ -603,9 +603,8 @@
   margin-top: auto;
 }
 
-/* A capa preenche o painel inteiro. A caixa muda de proporção com a tela, então a capa precisa ser
-   um mockup com o assunto no centro e cenário sobrando; coverPosition (projects.ts) move o foco.
-   A sobra de 12px em cima e embaixo cobre a paralaxe. */
+/* A capa (ProjectCover, giro-capas.css) preenche o painel inteiro. Ela é um SVG em slice com a
+   cena no centro 1000 × 940 do quadro 1600 × 1000, então a caixa pode ir de 1,0 a 1,7 sem cortar. */
 .pj-cover {
   position: relative;
   min-height: 360px;
@@ -614,13 +613,9 @@
   background: var(--s-raised);
 }
 
-.pj-cover img {
+.pj-cover .capa {
   position: absolute;
-  top: -12px;
-  left: 0;
-  width: 100%;
-  height: calc(100% + 24px);
-  object-fit: cover;
+  inset: 0;
 }
 
 .pj-out {
@@ -832,17 +827,12 @@
     display: flex;
     flex-direction: column-reverse;
   }
-  /* No celular a capa tem a proporção da própria imagem (--pj-ratio, de projects.ts), então ela
-     aparece inteira e sem faixas. Só em tela curta, onde o texto não caberia, a capa cede altura
-     e a imagem corta um pouco nas bordas. */
+  /* No celular a capa tem a proporção do quadro (1600 × 1000), então aparece inteira. Só em tela
+     curta, onde o texto não caberia, a capa cede altura e corta em cima e embaixo. */
   .pj-cover {
     flex: 0 1 auto;
-    aspect-ratio: var(--pj-ratio);
+    aspect-ratio: 16 / 10;
     min-height: 120px;
-  }
-  .pj-cover img {
-    top: 0;
-    height: 100%;
   }
   .pj-text {
     flex: 1 0 auto;

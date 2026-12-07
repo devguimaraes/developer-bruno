@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  calcProjectActive,
   calcProjectBeatTime,
   calcProjectStep,
   PROJECT_ENTER,
@@ -88,5 +89,30 @@ describe("projectSnapPoints", () => {
     expect([...points].sort((a, b) => a - b)).toEqual(points);
     const keys = points.map(p => calcProjectStep(p, 5).k);
     expect(keys).toEqual(["t", "pj0", "pj1", "pj2", "pj3", "pj4", "o", "x"]);
+  });
+});
+
+describe("calcProjectActive", () => {
+  it("antes da primeira janela não há janela ativa", () => {
+    expect(calcProjectActive(0, 5)).toBe(-1);
+  });
+
+  it("cada batida de janela ativa a própria janela", () => {
+    expect(calcProjectActive(2.2, 5)).toBe(0);
+    expect(calcProjectActive(5, 5)).toBe(2);
+    expect(calcProjectActive(7.8, 5)).toBe(4);
+  });
+
+  it("na pilha deitada nenhuma janela fica ativa: devolve a contagem", () => {
+    expect(calcProjectActive(9.8, 5)).toBe(5);
+  });
+
+  it("rolando para baixo passa por todas as janelas, em ordem e sem pular", () => {
+    const seen: number[] = [];
+    for (let i = 0; i <= 200; i += 1) {
+      const active = calcProjectActive(calcProjectBeatTime(i / 200, 5), 5);
+      if (seen.at(-1) !== active) seen.push(active);
+    }
+    expect(seen).toEqual([-1, 0, 1, 2, 3, 4, 5]);
   });
 });
