@@ -3,6 +3,7 @@ import type { Project } from "@/data/projects";
 import type { Locale } from "@/lib/i18n";
 import { COVER_GESTURE, type CoverFrame, type CoverMode } from "./cover-frame";
 import { coverCopy } from "./copy";
+import { CoverLabels } from "./CoverParts";
 import { AtlasScene, DanilaScene, EntreScene, MoviesScene, MultiScene } from "./scenes";
 
 type Slug = Project["slug"];
@@ -54,16 +55,26 @@ export function ProjectCover({ slug, locale, mode }: ProjectCoverProps) {
     };
   }, [mode]);
 
+  const copy = coverCopy[slug];
+  // O viewBox enquadra só o conteúdo (painel e Giro, com respiro) em meet: ele cabe inteiro em
+  // qualquer caixa, e o resto do quadro 1600 × 1000 aparece nas sobras (overflow visível).
   return (
-    <svg
-      className={`capa capa--${slug} capa--${surface}`}
-      viewBox="0 0 1600 1000"
-      preserveAspectRatio="xMidYMid slice"
-      role="img"
-      aria-label={coverCopy[slug].aria[locale]}
-      data-frame={frame}
-    >
-      <Scene locale={locale} />
-    </svg>
+    <div className={`capa-frame capa-frame--${surface}`}>
+      <svg
+        className={`capa capa--${slug}`}
+        viewBox="150 30 1300 870"
+        preserveAspectRatio="xMidYMid meet"
+        role="img"
+        aria-label={copy.aria[locale]}
+        data-frame={frame}
+      >
+        <Scene locale={locale} />
+      </svg>
+      <CoverLabels
+        top={copy.top[locale]}
+        caption={copy.caption[locale]}
+        bottom={copy.bottom[locale]}
+      />
+    </div>
   );
 }

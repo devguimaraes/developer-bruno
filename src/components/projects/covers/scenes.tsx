@@ -1,6 +1,6 @@
 import type { Locale } from "@/lib/i18n";
 import { coverCopy } from "./copy";
-import { CoverCursor, CoverGiro, CoverLabels, PerFrame } from "./CoverParts";
+import { CoverCursor, CoverDots, CoverGiro, PerFrame } from "./CoverParts";
 import { ATLAS_RIO_ROUTES, ENTRE_CARD_TIME, ENTRE_CARD_TITLE, ENTRE_KEY } from "./paths";
 
 // Cenas das capas, portadas do canvas "Capas dos projetos" (rodada 2, versão 22), no viewBox
@@ -14,17 +14,11 @@ interface SceneProps {
 
 const SCENE = { x: 0, y: 0, width: 1600, height: 1000 } as const;
 
-export function EntreScene({ locale }: SceneProps) {
-  const copy = coverCopy["estudio-entre"];
+export function EntreScene() {
   return (
     <>
+      <CoverDots id="ce-dots" fill="#F6F5F0" opacity={0.16} />
       <image href="/capas/entre-cena.svg" {...SCENE} />
-      <CoverLabels
-        top="// agenda.tsx"
-        bottom="sanity → astro"
-        caption={copy.caption[locale]}
-        color="#D4D5FA"
-      />
       <rect
         className="ce-slot"
         x="1013.1"
@@ -70,17 +64,10 @@ export function EntreScene({ locale }: SceneProps) {
   );
 }
 
-export function AtlasScene({ locale }: SceneProps) {
-  const copy = coverCopy["atlas-marine-solutions"];
+export function AtlasScene() {
   return (
     <>
       <image href="/capas/atlas-cena.svg" {...SCENE} />
-      <CoverLabels
-        top={copy.top[locale]}
-        bottom="en · es · fr · pt"
-        caption={copy.caption[locale]}
-        color="#9A9CC0"
-      />
       <g
         className="ca-routes"
         fill="none"
@@ -150,20 +137,11 @@ export function MultiScene({ locale }: SceneProps) {
   return (
     <>
       <defs>
-        <pattern id="cm-dots" width="40" height="40" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="2" fill="#0B0C1F" opacity="0.1" />
-        </pattern>
         <clipPath id="cm-win">
           <rect x="200" y="128" width="1040" height="702" rx="28" />
         </clipPath>
       </defs>
-      <rect width="1600" height="1000" fill="url(#cm-dots)" />
-      <CoverLabels
-        top="// lighthouse"
-        bottom="next.js"
-        caption={copy.caption[locale]}
-        color="#5B5E78"
-      />
+      <CoverDots id="cm-dots" fill="#0B0C1F" opacity={0.1} />
 
       <rect x="214" y="142" width="1040" height="702" rx="28" fill="rgba(11,12,31,.1)" />
       <g clipPath="url(#cm-win)">
@@ -281,17 +259,11 @@ export function MultiScene({ locale }: SceneProps) {
   );
 }
 
-export function MoviesScene({ locale }: SceneProps) {
-  const copy = coverCopy["movies-bremen"];
+export function MoviesScene() {
   return (
     <>
+      <CoverDots id="cv-dots" fill="#F6F5F0" opacity={0.16} />
       <image href="/capas/movies-cena.svg" {...SCENE} />
-      <CoverLabels
-        top="// altersverifizierung"
-        bottom="de · en"
-        caption={copy.caption[locale]}
-        color="#D4D5FA"
-      />
       <rect
         x="1136"
         y="164"
@@ -381,20 +353,11 @@ export function DanilaScene({ locale }: SceneProps) {
   return (
     <>
       <defs>
-        <pattern id="cd-dots" width="40" height="40" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="2" fill="#F6F5F0" opacity="0.08" />
-        </pattern>
         <clipPath id="cd-photo">
           <rect x="200" y="128" width="1040" height="744" rx="32" />
         </clipPath>
       </defs>
-      <rect width="1600" height="1000" fill="url(#cd-dots)" />
-      <CoverLabels
-        top="// fuso.ts"
-        bottom="brt · et"
-        caption={copy.caption[locale]}
-        color="#9A9CC0"
-      />
+      <CoverDots id="cd-dots" fill="#F6F5F0" opacity={0.08} />
       <g clipPath="url(#cd-photo)">
         <image
           href="/banner-danila-rizo.webp"

@@ -5,10 +5,23 @@
    pré-renderizado já sai certo e o movimento reduzido só vê o quadro final.
    As peças leem as variáveis, e a transição age quando elas mudam. */
 
+/* Moldura: a superfície e os rótulos de canto. O SVG enquadra o conteúdo em meet e deixa o resto
+   do quadro aparecer nas sobras (overflow visível), então nada importante corta. */
+.capa-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
 .capa {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
 
   /* Giro da capa: igual em todas. */
   --cg-rot: 45deg;
@@ -32,14 +45,49 @@
   --cg-happy: 0;
 }
 
-.capa--azul {
+.capa-frame--azul {
   background: var(--azul-sinal);
+  color: var(--nevoa-azul);
 }
-.capa--tinta {
+.capa-frame--tinta {
   background: var(--tinta);
+  color: var(--nevoa-tinta);
 }
-.capa--papel {
+.capa-frame--papel {
   background: var(--papel);
+  color: var(--grafite);
+}
+
+.capa-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font: 400 12px / 1.2 var(--font-mono);
+}
+.capa-labels span {
+  position: absolute;
+  white-space: nowrap;
+}
+.capa-labels__top {
+  top: 18px;
+  left: 20px;
+}
+.capa-labels__caption {
+  bottom: 18px;
+  left: 50%;
+  translate: -50% 0;
+}
+.capa-labels__bottom {
+  right: 20px;
+  bottom: 18px;
+}
+
+/* Caixa estreita (Janela em 1024, tablet): a legenda encostaria no rótulo de baixo. O texto do
+   case ao lado já diz o mesmo. */
+@container (max-width: 720px) {
+  .capa-labels__caption {
+    display: none;
+  }
 }
 
 .capa-mono {
@@ -84,7 +132,7 @@
 
 /* Rótulos de canto e legenda: no celular virariam texto de 4px. */
 @media (max-width: 768px) {
-  .capa-label {
+  .capa-labels {
     display: none;
   }
 }

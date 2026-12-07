@@ -7,8 +7,8 @@
  * Precisa do site no ar (bun run dev ou bun run preview). Rodar de novo quando uma capa mudar.
  * Usage: node scripts/export-cover-og.mjs [base-url]   (padrão: http://127.0.0.1:4321)
  *
- * Em 1200 × 630 (1,9) o recorte em slice passaria da área segura da capa (1,0 a 1,7) e cortaria
- * o Giro: a exportação mostra o quadro inteiro (meet), com faixas da superfície nos lados.
+ * A capa enquadra o conteúdo em meet, então 1200 × 630 (1,9) mostra a cena inteira, com o resto
+ * do quadro nas laterais.
  */
 
 import { resolve, dirname } from "node:path";
@@ -41,14 +41,11 @@ const page = await context.newPage();
 for (const slug of SLUGS) {
   await page.goto(`${base}/projetos/${slug}/`, { waitUntil: "networkidle" });
   await page.addStyleTag({
-    content: `.case-hero__photo{position:fixed;inset:0 auto auto 0;z-index:2147483647;width:1200px;height:630px;aspect-ratio:auto;margin:0;border-radius:0}`,
+    // Em 1,9 a legenda cairia sobre o painel: ela sai, os rótulos de canto ficam.
+    content: `.capa-labels__caption{display:none}
+      .case-hero__photo{position:fixed;inset:0 auto auto 0;z-index:2147483647;width:1200px;height:630px;aspect-ratio:auto;margin:0;border-radius:0}`,
   });
-  await page.evaluate(() => {
-    document
-      .querySelector(".case-hero__photo .capa")
-      ?.setAttribute("preserveAspectRatio", "xMidYMid meet");
-    return document.fonts.ready;
-  });
+  await page.evaluate(() => document.fonts.ready);
   // As camadas paradas e as fotos entram por <image>, que não avisa quando carrega.
   await page.waitForTimeout(800);
   const png = await page.screenshot({ clip: { x: 0, y: 0, width: 1200, height: 630 } });

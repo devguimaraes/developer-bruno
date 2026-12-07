@@ -4,6 +4,7 @@
 //
 // Uso: node scene-files.mjs <pasta-project-do-canvas> <text-paths.json> <saida>
 // Os arquivos de saída não têm <text>: dentro de <image> o SVG não enxerga as fontes da página.
+// O fundo de pontos fica no componente (CoverDots), que o estende além do quadro.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -28,9 +29,6 @@ function slice(src, start, end) {
 const svg = (body, defs = "") =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000">${defs ? `<defs>${defs}</defs>` : ""}${body}</svg>\n`;
 
-const dots = (id, fill, opacity) =>
-  `<pattern id="${id}" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="${fill}" opacity="${opacity}"/></pattern>`;
-
 // Os arquivos do canvas usam style="..." e fechamento explícito; aqui o SVG fica enxuto.
 const tidy = s =>
   s
@@ -47,7 +45,6 @@ function entre() {
   );
   const dia = (id, fill) => `<path d="${T[id]}" fill="${fill}"/>`;
   const body = [
-    '<rect width="1600" height="1000" fill="url(#d)"/>',
     '<rect x="200" y="128" width="1200" height="744" rx="32" fill="#EC6838"/>',
     letreiro,
     '<rect x="1100" y="180" width="160" height="54" rx="27" fill="#B9E4EB"/>',
@@ -58,7 +55,7 @@ function entre() {
     dia("entreDiaSAB", "#F0EDE8"),
     colunas,
   ].join("");
-  return svg(tidy(body), dots("d", "#F6F5F0", 0.16));
+  return svg(tidy(body));
 }
 
 function atlas() {
@@ -97,7 +94,6 @@ function movies() {
     .map(o => `<use href="#m" x="${o}" y="${o}" fill="#1A2466"/>`)
     .join("");
   const body = [
-    '<rect width="1600" height="1000" fill="url(#d)"/>',
     '<rect x="200" y="128" width="1200" height="744" rx="32" fill="#0B0C1F"/>',
     `<g clip-path="url(#p)">${faixas}<rect x="200" y="236" width="1200" height="636" fill="#0B0C1F" opacity="0.35"/></g>`,
     `<path d="${T.moviesLogo}" fill="#F6F5F0"/>`,
@@ -110,7 +106,6 @@ function movies() {
     `<path d="${T.moviesEvent}" transform="rotate(-5 860 608)" filter="url(#n)" fill="#FFD9A8" stroke="#FF8A3D" stroke-width="1.8"/>`,
   ].join("");
   const defs =
-    dots("d", "#F6F5F0", 0.16) +
     '<clipPath id="p"><rect x="200" y="128" width="1200" height="744" rx="32"/></clipPath>' +
     neon +
     `<path id="m" d="${T.moviesTitulo}"/>`;

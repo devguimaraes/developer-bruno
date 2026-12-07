@@ -47,30 +47,43 @@ export function CoverGiro({ x, y, color }: { x: number; y: number; color: string
   );
 }
 
-/** Rótulo de cima, rótulo de baixo e legenda. Somem no celular, onde virariam texto de 4px. */
+/**
+ * Fundo de pontos da capa. Passa bem das bordas do quadro: com o enquadramento em meet e o SVG em
+ * overflow visível, a cena continua nas sobras da caixa, em qualquer proporção.
+ */
+export function CoverDots({ id, fill, opacity }: { id: string; fill: string; opacity: number }) {
+  return (
+    <>
+      <defs>
+        <pattern id={id} width="40" height="40" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="2" fill={fill} opacity={opacity} />
+        </pattern>
+      </defs>
+      <rect x="-1600" y="-1000" width="4800" height="3000" fill={`url(#${id})`} />
+    </>
+  );
+}
+
+/**
+ * Rótulo de cima, legenda e rótulo de baixo, em HTML presos aos cantos da caixa: dentro do SVG
+ * eles cortariam quando a caixa é mais estreita que o quadro. Repetem o que o case já diz, então
+ * ficam fora da leitura de tela. Somem no celular (giro-capas.css).
+ */
 export function CoverLabels({
   top,
   bottom,
   caption,
-  color,
 }: {
   top: string;
   bottom: string;
   caption: string;
-  color: string;
 }) {
   return (
-    <g className="capa-label capa-mono" fill={color} fontSize="22">
-      <text x="80" y="80">
-        {top}
-      </text>
-      <text x="1520" y="930" textAnchor="end">
-        {bottom}
-      </text>
-      <text x="800" y="930" textAnchor="middle">
-        {caption}
-      </text>
-    </g>
+    <div className="capa-labels" aria-hidden="true">
+      <span className="capa-labels__top">{top}</span>
+      <span className="capa-labels__caption">{caption}</span>
+      <span className="capa-labels__bottom">{bottom}</span>
+    </div>
   );
 }
 

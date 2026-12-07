@@ -603,8 +603,8 @@
   margin-top: auto;
 }
 
-/* A capa (ProjectCover, giro-capas.css) preenche o painel inteiro. Ela é um SVG em slice com a
-   cena no centro 1000 × 940 do quadro 1600 × 1000, então a caixa pode ir de 1,0 a 1,7 sem cortar. */
+/* A capa (ProjectCover, giro-capas.css) preenche o painel inteiro, em qualquer proporção: o SVG
+   enquadra o conteúdo em meet e o resto da cena ocupa as sobras. */
 .pj-cover {
   position: relative;
   min-height: 360px;
@@ -613,7 +613,7 @@
   background: var(--s-raised);
 }
 
-.pj-cover .capa {
+.pj-cover .capa-frame {
   position: absolute;
   inset: 0;
 }
@@ -827,8 +827,8 @@
     display: flex;
     flex-direction: column-reverse;
   }
-  /* No celular a capa tem a proporção do quadro (1600 × 1000), então aparece inteira. Só em tela
-     curta, onde o texto não caberia, a capa cede altura e corta em cima e embaixo. */
+  /* No celular a capa tem a proporção do quadro (1600 × 1000). Em tela curta, onde o texto não
+     caberia, a capa cede altura e a cena encolhe para caber. */
   .pj-cover {
     flex: 0 1 auto;
     aspect-ratio: 16 / 10;
