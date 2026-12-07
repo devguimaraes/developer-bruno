@@ -19,7 +19,7 @@ function findVariantIndexFromSearch(variants: readonly ScriptVariant[], search: 
   if (!extParam) return 0;
   const normalized = extParam.startsWith(".") ? extParam : `.${extParam}`;
   const found = variants.findIndex(variant => variant.extension.toLowerCase() === normalized);
-  return found >= 0 ? found : 0;
+  return Math.max(found, 0);
 }
 
 function downloadScriptFile(filename: string, code: string): void {
