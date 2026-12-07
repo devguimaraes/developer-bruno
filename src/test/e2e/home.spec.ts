@@ -30,6 +30,50 @@ test.describe("Navegação Principal", () => {
     await expect(page.locator("h1").first()).toHaveText("Blog");
   });
 
+  test("Deve exibir o menu principal na ordem e levar Blog para /blog", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "Menu principal de texto só existe no computador");
+    await page.goto("/");
+    await waitForHydration(page);
+
+    const nav = page.locator("[data-site-header]").getByRole("navigation", { name: "Principal" });
+    const labels = await nav.getByRole("link").allTextContents();
+    expect(labels).toEqual(["Sobre", "Projetos", "Blog", "Scripts", "Contato"]);
+
+    const blogLink = nav.getByRole("link", { name: "Blog" });
+    await expect(blogLink).toHaveAttribute("href", "/blog");
+    await blogLink.click();
+    await expect(page).toHaveURL(/\/blog\/?$/);
+    await expect(page.locator("h1").first()).toHaveText("Blog");
+    await expect(
+      page.locator("[data-site-header]").getByRole("link", { name: "Blog" })
+    ).toHaveAttribute("aria-current", "page");
+
+    // Na ilha de rolagem, o ícone acompanha a página/seção e Início leva de volta para a home
+    await page.goto("/sobre");
+    await waitForHydration(page);
+    await expect(page.locator(".g-island__badge")).toHaveAttribute("data-icon", "about");
+    await page.locator("#scroll-island-toggle").click();
+    const islandNav = page.locator("#scroll-island-menu");
+    expect(await islandNav.getByRole("link").allTextContents()).toEqual([
+      "Início",
+      "Sobre",
+      "Projetos",
+      "Blog",
+      "Scripts",
+      "Contato",
+    ]);
+    await islandNav.getByRole("link", { name: "Scripts" }).click();
+    await expect(page).toHaveURL(/\/scripts\/?$/);
+    await expect(page.locator(".g-island__badge")).toHaveAttribute("data-icon", "scripts");
+
+    await page.locator("#scroll-island-toggle").click();
+    await page.locator("#scroll-island-menu").getByRole("link", { name: "Início" }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
   test("Deve exibir a seção de contato com formulário e links", async ({ page }) => {
     await page.goto("/#contato");
 

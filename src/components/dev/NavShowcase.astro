@@ -39,17 +39,25 @@ const surfaces = [
   <section class="g-papel mb-8 p-6">
     <p class="rotulo text-s-muted">// ilha de rolagem · sem menu e com menu</p>
     <div class="nav-frame relative mt-4 h-[120px]">
-      <ScrollIslandView client:load progress={62} label="// processo" direction={1} visible={true} />
+      <ScrollIslandView
+        client:load
+        progress={62}
+        label="// processo"
+        sectionIcon="services"
+        direction={1}
+        visible={true}
+      />
     </div>
     <div class="nav-frame relative mt-4 h-[300px]">
       <ScrollIslandView
         client:load
         progress={100}
         label="// contato"
+        sectionIcon="contact"
         direction={0}
         visible={true}
         menuOpen={true}
-        activeId="processo"
+        activeId="contato"
       />
     </div>
   </section>

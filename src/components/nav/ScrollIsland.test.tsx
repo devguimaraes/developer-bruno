@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import * as framerMotion from "framer-motion";
 import { setPageGiro } from "@/lib/page-giro";
 import { ScrollIsland, ScrollIslandView } from "./ScrollIsland";
 import { endGiroParty } from "./useGiroEggs";
@@ -142,16 +143,77 @@ describe("ScrollIslandView", () => {
     expect(giro?.classList.contains("is-hop")).toBe(false);
   });
 
-  it("deixa um atalho de contato sempre à vista, com o menu aberto ou fechado", () => {
-    const { rerender } = render(
-      <ScrollIslandView progress={10} label="// projetos" direction={0} />
-    );
-    expect(screen.getByRole("link", { name: "Contato" })).toHaveAttribute("href", "/#contato");
-    rerender(<ScrollIslandView progress={10} label="// projetos" direction={0} menuOpen />);
-    expect(screen.getAllByRole("link", { name: "Contato" })[0]).toHaveAttribute(
-      "href",
-      "/#contato"
-    );
+  it("mostra o ícone animado da seção atual como indicador visual (não clicável) e anima na troca", () => {
+    const controls = {
+      start: vi.fn(),
+      stop: vi.fn(),
+      set: vi.fn(),
+    };
+    const useAnimationSpy = vi
+      .spyOn(framerMotion, "useAnimation")
+      .mockReturnValue(controls as never);
+
+    try {
+      const { container, rerender } = render(
+        <ScrollIslandView progress={10} label="// projetos" sectionIcon="projects" direction={0} />
+      );
+      expect(screen.queryByRole("link", { name: "Contato" })).toBeNull();
+      const badge = container.querySelector(".g-island__badge");
+      expect(badge?.getAttribute("data-icon")).toBe("projects");
+      expect(badge?.getAttribute("aria-hidden")).toBe("true");
+      expect(badge?.querySelector("svg")).not.toBeNull();
+      expect(controls.start).toHaveBeenCalledWith("animate");
+
+      controls.start.mockClear();
+      rerender(
+        <ScrollIslandView progress={40} label="// scripts" sectionIcon="scripts" direction={0} />
+      );
+      expect(container.querySelector(".g-island__badge")?.getAttribute("data-icon")).toBe(
+        "scripts"
+      );
+      expect(controls.start).toHaveBeenCalledWith("animate");
+
+      controls.start.mockClear();
+      rerender(
+        <ScrollIslandView
+          progress={60}
+          label="// blog"
+          sectionIcon="blog"
+          direction={0}
+          visible={false}
+        />
+      );
+      expect(controls.start).not.toHaveBeenCalledWith("animate");
+      expect(controls.start).toHaveBeenCalledWith("normal");
+
+      controls.start.mockClear();
+      rerender(
+        <ScrollIslandView
+          progress={60}
+          label="// blog"
+          sectionIcon="blog"
+          direction={0}
+          visible={true}
+        />
+      );
+      expect(controls.start).toHaveBeenCalledWith("animate");
+
+      controls.start.mockClear();
+      rerender(
+        <ScrollIslandView
+          progress={60}
+          label="// blog"
+          sectionIcon="blog"
+          direction={0}
+          reducedMotion
+        />
+      );
+      expect(container.querySelector(".g-island__badge")?.getAttribute("data-icon")).toBe("blog");
+      expect(controls.start).not.toHaveBeenCalledWith("animate");
+      expect(controls.start).toHaveBeenCalledWith("normal");
+    } finally {
+      useAnimationSpy.mockRestore();
+    }
   });
 
   it("o botão do menu anuncia o estado e vira fechar quando aberto", () => {
@@ -166,13 +228,14 @@ describe("ScrollIslandView", () => {
     expect(closeToggle.getAttribute("aria-expanded")).toBe("true");
   });
 
-  it("menu aberto lista as seis entradas num diálogo e leva o foco ao primeiro item", () => {
+  it("menu aberto lista Início e as cinco entradas num diálogo e leva o foco ao primeiro item", () => {
     render(<ScrollIslandView progress={10} label="// projetos" direction={0} menuOpen />);
     const dialog = screen.getByRole("dialog");
     const items = within(dialog)
       .getAllByRole("link")
       .map(link => link.textContent);
-    expect(items).toEqual(["Projetos", "Processo", "Sobre", "Blog", "Scripts", "Contato"]);
+    expect(items).toEqual(["Início", "Sobre", "Projetos", "Blog", "Scripts", "Contato"]);
+    expect(within(dialog).getByRole("link", { name: "Início" })).toHaveAttribute("href", "/");
     expect(document.activeElement).toBe(within(dialog).getAllByRole("link")[0]);
   });
 
@@ -180,13 +243,13 @@ describe("ScrollIslandView", () => {
     render(
       <ScrollIslandView
         progress={10}
-        label="// processo"
+        label="// projetos"
         direction={0}
         menuOpen
-        activeId="processo"
+        activeId="projetos"
       />
     );
-    const current = within(screen.getByRole("dialog")).getByRole("link", { name: "Processo" });
+    const current = within(screen.getByRole("dialog")).getByRole("link", { name: "Projetos" });
     expect(current.getAttribute("aria-current")).toBe("true");
   });
 
@@ -265,10 +328,19 @@ describe("ScrollIsland", () => {
     expect(second.container.querySelector(".g-island")?.getAttribute("data-tone")).toBe("light");
   });
 
-  it("sem seção, usa a aba da rota", () => {
+  it("sem seção, usa a aba da rota e o ícone correspondente", () => {
     vi.mocked(useScrollState).mockReturnValue({ ...SCROLL, activeId: null, pathname: "/blog" });
-    render(<ScrollIsland />);
+    const { container, unmount } = render(<ScrollIsland />);
     expect(screen.getByText("// blog")).toBeTruthy();
+    expect(container.querySelector(".g-island__badge")?.getAttribute("data-icon")).toBe("blog");
+    unmount();
+
+    vi.mocked(useScrollState).mockReturnValue({ ...SCROLL, activeId: null, pathname: "/scripts" });
+    const second = render(<ScrollIsland />);
+    expect(screen.getByText("// scripts")).toBeTruthy();
+    expect(second.container.querySelector(".g-island__badge")?.getAttribute("data-icon")).toBe(
+      "scripts"
+    );
   });
 
   it("abre e fecha o menu, e Escape fecha e devolve o foco ao botão", () => {

@@ -15,15 +15,16 @@ export interface HomeSection {
 
 /** Rota da página Sobre. O capítulo da home continua em /#sobre, alcançado pela rolagem. */
 export const ABOUT_PATH = "/sobre";
+/** Rota da página do Blog. O capítulo da home continua em /#blog, alcançado pela rolagem. */
+export const BLOG_PATH = "/blog";
 /** Rota da página de Scripts. */
 export const SCRIPTS_PATH = "/scripts";
 
 /** Seções da home e páginas próprias presentes no menu principal. */
 export const HOME_SECTIONS: readonly HomeSection[] = [
-  // Fora do menu: entra no scroll spy para a ilha e as reações do Giro saberem onde o leitor está.
+  // Fora do menu: entram no scroll spy para a ilha e as reações do Giro saberem onde o leitor está.
   { id: "servicos", menuKey: "menu.services", labelKey: "services.label", inMenu: false },
-  { id: "projetos", menuKey: "menu.projects", labelKey: "projects.label", inMenu: true },
-  { id: "processo", menuKey: "menu.process", labelKey: "process.label", inMenu: true },
+  { id: "processo", menuKey: "menu.process", labelKey: "process.label", inMenu: false },
   {
     id: "sobre",
     menuKey: "menu.about",
@@ -31,7 +32,14 @@ export const HOME_SECTIONS: readonly HomeSection[] = [
     inMenu: true,
     href: ABOUT_PATH,
   },
-  { id: "blog", menuKey: "menu.blog", labelKey: "posts.label", inMenu: true },
+  { id: "projetos", menuKey: "menu.projects", labelKey: "projects.label", inMenu: true },
+  {
+    id: "blog",
+    menuKey: "menu.blog",
+    labelKey: "posts.label",
+    inMenu: true,
+    href: BLOG_PATH,
+  },
   {
     id: "scripts",
     menuKey: "menu.scripts",
@@ -42,9 +50,6 @@ export const HOME_SECTIONS: readonly HomeSection[] = [
   { id: "contato", menuKey: "menu.contact", labelKey: "contact.label", inMenu: true },
 ];
 
-/** Destino do atalho de contato da ilha de rolagem. */
-export const CONTACT_HREF = "/#contato";
-
 export const SECTION_IDS: readonly string[] = HOME_SECTIONS.map(section => section.id);
 
 /** Destino do link de uma seção: a página própria, ou o capítulo na home. */
@@ -52,7 +57,7 @@ export function sectionHref(section: HomeSection): string {
   return section.href ?? `/#${section.id}`;
 }
 
-/** Seção que a rota representa fora da home ("sobre" em /sobre, "scripts" em /scripts/*), ou null. */
+/** Seção que a rota representa fora da home ("sobre" em /sobre, "blog" em /blog/*, "scripts" em /scripts/*), ou null. */
 export function routeSectionId(pathname: string): string | null {
   const path = pathname.replace(/\/$/, "");
   return (
@@ -75,7 +80,7 @@ export interface TabItem {
 export const TABS: readonly TabItem[] = [
   { id: "home", href: "/", labelKey: "tabs.home" },
   { id: "projects", href: "/#projetos", labelKey: "tabs.projects" },
-  { id: "blog", href: "/blog", labelKey: "tabs.blog" },
+  { id: "blog", href: BLOG_PATH, labelKey: "tabs.blog" },
   { id: "contact", href: "/#contato", labelKey: "tabs.contact" },
 ];
 
@@ -92,7 +97,7 @@ export const SECTION_TAB: Readonly<Record<string, TabId>> = {
  * na home, o topo é Início e as seções que têm aba acendem a sua. Processo e Sobre não têm aba.
  */
 export function tabForLocation(pathname: string, sectionId: string | null): TabId | null {
-  if (pathname.startsWith("/blog")) return "blog";
+  if (pathname.startsWith(BLOG_PATH)) return "blog";
   if (pathname.startsWith("/projetos")) return "projects";
   if (pathname !== "/") return null;
   if (sectionId === null) return "home";
@@ -106,4 +111,30 @@ export function islandLabel(locale: Locale, activeId: string | null, pathname: s
   if (section) return t(locale, section.labelKey);
   const tab = TABS.find(item => item.id === tabForLocation(pathname, null));
   return tab ? `// ${t(locale, tab.labelKey).toLowerCase()}` : "";
+}
+
+export type SectionIconId =
+  | "home"
+  | "about"
+  | "services"
+  | "projects"
+  | "blog"
+  | "scripts"
+  | "contact";
+
+const SECTION_ICON: Readonly<Record<string, SectionIconId>> = {
+  servicos: "services",
+  projetos: "projects",
+  processo: "services",
+  sobre: "about",
+  blog: "blog",
+  scripts: "scripts",
+  contato: "contact",
+};
+
+/** Ícone da seção em leitura na ilha de rolagem, ou o da rota fora da home. */
+export function islandIconFor(pathname: string, activeId: string | null): SectionIconId | null {
+  const sectionId = activeId ?? routeSectionId(pathname);
+  if (sectionId && sectionId in SECTION_ICON) return SECTION_ICON[sectionId];
+  return tabForLocation(pathname, null);
 }

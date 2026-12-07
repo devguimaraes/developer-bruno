@@ -77,7 +77,8 @@
 .g-nav-link:hover {
   text-decoration-color: currentColor;
 }
-.g-nav-link[aria-current="true"] {
+.g-nav-link[aria-current="true"],
+.g-nav-link[aria-current="page"] {
   text-decoration-color: var(--s-signal);
 }
 
@@ -165,6 +166,37 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font: var(--text-rotulo);
+}
+/* Indicador visual da seção atual (não clicável): acompanha o rótulo na cor de sinal. */
+.g-island__badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--s-signal);
+  pointer-events: none;
+  transition: color 260ms linear;
+}
+.g-island__badge-ico {
+  display: grid;
+  place-items: center;
+  animation: g-island-badge-in 200ms var(--ease-resolve) both;
+}
+.g-island__badge-ico svg {
+  display: block;
+  overflow: visible;
+}
+@keyframes g-island-badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* ---------- Menu (island panel and mobile sheet) ---------- */
@@ -506,6 +538,17 @@
   .g-island .g-giro__arc,
   .g-dock .g-giro__arc {
     transition: none;
+  }
+  .g-island__badge-ico {
+    animation: g-island-badge-fade 160ms linear both;
+  }
+  @keyframes g-island-badge-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
   .g-dock,
   .g-dock__item,

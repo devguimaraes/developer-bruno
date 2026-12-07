@@ -1,9 +1,26 @@
-import { type Ref, useCallback, useRef, useState, useSyncExternalStore } from "react";
-import { Mail, Menu, X } from "lucide-react";
+import {
+  type ForwardRefExoticComponent,
+  type HTMLAttributes,
+  type Ref,
+  type RefAttributes,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { Menu, X } from "lucide-react";
 import { Giro } from "@/components/brand/Giro";
 import type { GiroState } from "@/components/brand/giro-states";
 import { IconButton } from "@/components/giro/Button";
 import { useNavigating } from "@/components/loader/navigation-state";
+import { CogIcon } from "@/components/ui/cog";
+import { FolderCodeIcon } from "@/components/ui/folder-code";
+import { HomeIcon } from "@/components/ui/home";
+import { MailIcon } from "@/components/ui/mail";
+import { NewspaperIcon } from "@/components/ui/newspaper";
+import { TerminalIcon } from "@/components/ui/terminal";
+import { UserIcon } from "@/components/ui/user";
 import { useLocale } from "@/hooks/useLocale";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { t } from "@/lib/i18n";
@@ -12,7 +29,15 @@ import { SectionMenu } from "./SectionMenu";
 import { useMenuDismiss } from "./useMenuDismiss";
 import { resolveNavGiro, useGiroEggs } from "./useGiroEggs";
 import { type DockTone, dockToneFor } from "./dock-map";
-import { CONTACT_HREF, HOME_SECTIONS, SECTION_IDS, islandLabel, routeSectionId } from "./sections";
+import {
+  HOME_SECTIONS,
+  type HomeSection,
+  SECTION_IDS,
+  type SectionIconId,
+  islandIconFor,
+  islandLabel,
+  routeSectionId,
+} from "./sections";
 import { type DirectedMoment, useDirectedMoment } from "./giro-director";
 import { useCursorLook } from "./useCursorLook";
 import { type PeekPose, peekKey, peekStyle, usePeek } from "./usePeek";
@@ -20,11 +45,72 @@ import { LOOK_PX, useScrollState } from "./useScrollState";
 
 const TOGGLE_ID = "scroll-island-toggle";
 const MENU_ID = "scroll-island-menu";
-const ISLAND_MENU = HOME_SECTIONS.filter(section => section.inMenu);
+// A ilha não tem a assinatura de volta para a home: Início abre o menu para quem está em páginas
+// internas ou já rolou para baixo.
+const HOME_MENU_ITEM: HomeSection = {
+  id: "home",
+  menuKey: "tabs.home",
+  labelKey: "story.end.layer.start",
+  inMenu: true,
+  href: "/",
+};
+const ISLAND_MENU: readonly HomeSection[] = [
+  HOME_MENU_ITEM,
+  ...HOME_SECTIONS.filter(section => section.inMenu),
+];
+
+interface AnimatedIconHandle {
+  startAnimation: () => void;
+  stopAnimation: () => void;
+}
+
+type IslandIconComponent = ForwardRefExoticComponent<
+  HTMLAttributes<HTMLDivElement> & { size?: number } & RefAttributes<AnimatedIconHandle>
+>;
+
+const SECTION_ICONS: Readonly<Record<SectionIconId, IslandIconComponent>> = {
+  home: HomeIcon,
+  about: UserIcon,
+  services: CogIcon,
+  projects: FolderCodeIcon,
+  blog: NewspaperIcon,
+  scripts: TerminalIcon,
+  contact: MailIcon,
+};
+
+function IslandSectionBadge({
+  icon,
+  visible,
+  reducedMotion,
+}: {
+  icon: SectionIconId;
+  visible: boolean;
+  reducedMotion: boolean;
+}) {
+  const iconRef = useRef<AnimatedIconHandle>(null);
+
+  useEffect(() => {
+    if (reducedMotion || !visible) {
+      iconRef.current?.stopAnimation();
+      return;
+    }
+    iconRef.current?.startAnimation();
+  }, [visible, reducedMotion]);
+
+  const Icon = SECTION_ICONS[icon];
+
+  return (
+    <span className="g-island__badge" data-icon={icon} aria-hidden="true">
+      <Icon ref={iconRef} className="g-island__badge-ico" size={20} />
+    </span>
+  );
+}
 
 export interface ScrollIslandViewProps {
   progress: number;
   label: string;
+  /** Ícone animado que acompanha a seção/rota atual, só como indicador visual. */
+  sectionIcon?: SectionIconId | null;
   direction: 1 | -1 | 0;
   /** Rolagem rápida: liga o giro extra. */
   fast?: boolean;
@@ -48,6 +134,7 @@ export interface ScrollIslandViewProps {
   cursorLook?: { x: number; y: number } | null;
   /** Espiando: o passo da leitura em curso. Vence o mouse e a direção da rolagem. */
   peek?: PeekPose | null;
+  reducedMotion?: boolean;
   /** Caixa do Giro, medida para saber onde está o mouse. */
   giroRef?: Ref<HTMLSpanElement>;
   onToggleMenu?: () => void;
@@ -58,6 +145,7 @@ export interface ScrollIslandViewProps {
 export function ScrollIslandView({
   progress,
   label,
+  sectionIcon = null,
   direction,
   fast = false,
   moment,
@@ -71,6 +159,7 @@ export function ScrollIslandView({
   pageGiro = null,
   cursorLook = null,
   peek = null,
+  reducedMotion = false,
   giroRef,
   onToggleMenu,
   onNavigate,
@@ -103,14 +192,14 @@ export function ScrollIslandView({
           />
         </span>
         <span className="g-island__label">{label}</span>
-        <a
-          className="g-icon-button g-island__contact"
-          href={CONTACT_HREF}
-          aria-label={t(locale, "menu.contact")}
-          onClick={onNavigate}
-        >
-          <Mail className="g-icon" aria-hidden="true" />
-        </a>
+        {sectionIcon && (
+          <IslandSectionBadge
+            key={sectionIcon}
+            icon={sectionIcon}
+            visible={visible}
+            reducedMotion={reducedMotion}
+          />
+        )}
         <IconButton
           id={TOGGLE_ID}
           aria-expanded={menuOpen}
@@ -174,6 +263,7 @@ export function ScrollIsland() {
     <ScrollIslandView
       progress={scroll.progress}
       label={islandLabel(locale, scroll.activeId, scroll.pathname)}
+      sectionIcon={islandIconFor(scroll.pathname, scroll.activeId)}
       direction={scroll.direction}
       fast={fast}
       moment={moment}
@@ -187,6 +277,7 @@ export function ScrollIsland() {
       pageGiro={pageGiro}
       cursorLook={cursorLook}
       peek={peek}
+      reducedMotion={reducedMotion}
       giroRef={giroRef}
       onToggleMenu={() => setMenuOpen(open => !open)}
       onNavigate={closeMenu}
