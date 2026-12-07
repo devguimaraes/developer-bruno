@@ -166,13 +166,13 @@ describe("ScrollIslandView", () => {
     expect(closeToggle.getAttribute("aria-expanded")).toBe("true");
   });
 
-  it("menu aberto lista as cinco seções num diálogo e leva o foco ao primeiro item", () => {
+  it("menu aberto lista as seis entradas num diálogo e leva o foco ao primeiro item", () => {
     render(<ScrollIslandView progress={10} label="// projetos" direction={0} menuOpen />);
     const dialog = screen.getByRole("dialog");
     const items = within(dialog)
       .getAllByRole("link")
       .map(link => link.textContent);
-    expect(items).toEqual(["Projetos", "Processo", "Sobre", "Blog", "Contato"]);
+    expect(items).toEqual(["Projetos", "Processo", "Sobre", "Blog", "Scripts", "Contato"]);
     expect(document.activeElement).toBe(within(dialog).getAllByRole("link")[0]);
   });
 

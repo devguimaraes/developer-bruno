@@ -1,0 +1,55 @@
+{
+  "title": "convert-to-webp",
+  "summary": {
+    "pt": "Converte imagens PNG, JPG e JPEG para WebP recursivamente em paralelo no Windows, macOS e Linux, pulando arquivos já atualizados e preservando os originais.",
+    "en": "Recursively converts PNG, JPG and JPEG images to WebP in parallel on Windows, macOS and Linux, skipping up-to-date outputs and preserving originals."
+  },
+  "note": {
+    "text": {
+      "pt": "Roda com Bun ou Node 22.18+ sem instalar dependências. Suporta --dry-run, --quality, --force, --concurrency e --delete-originals.",
+      "en": "Runs with Bun or Node 22.18+ with zero dependencies. Supports --dry-run, --quality, --force, --concurrency and --delete-originals."
+    }
+  },
+  "publishedAt": "2026-12-06",
+  "order": 2,
+  "variants": [
+    {
+      "extension": ".ts",
+      "file": "convert-to-webp.ts",
+      "lang": "ts",
+      "runtimeLabel": "TypeScript",
+      "requirements": ["ffmpeg", "Bun / Node 22.18+"],
+      "os": ["linux", "macos", "windows"],
+      "usageSteps": [
+        {
+          "text": {
+            "pt": "Instale o ffmpeg (Windows: winget install Gyan.FFmpeg, macOS: brew install ffmpeg, Linux: sudo apt install ffmpeg) e tenha Bun ou Node 22.18+.",
+            "en": "Install ffmpeg (Windows: winget install Gyan.FFmpeg, macOS: brew install ffmpeg, Linux: sudo apt install ffmpeg) along with Bun or Node 22.18+."
+          },
+          "linkLabel": "bun.sh",
+          "linkHref": "https://bun.sh"
+        },
+        {
+          "text": {
+            "pt": "Baixe convert-to-webp.ts ou copie o código e salve na pasta do seu projeto.",
+            "en": "Download convert-to-webp.ts or copy the code and save it into your project folder."
+          }
+        },
+        {
+          "text": {
+            "pt": "Simule primeiro para listar as imagens encontradas sem gerar arquivos:",
+            "en": "Preview first to see which images will be converted without writing files:"
+          },
+          "code": "bun convert-to-webp.ts ./public --dry-run"
+        },
+        {
+          "text": {
+            "pt": "Execute a conversão (também funciona com node convert-to-webp.ts no Node 22.18+):",
+            "en": "Run the conversion (also works with node convert-to-webp.ts on Node 22.18+):"
+          },
+          "code": "bun convert-to-webp.ts ./public --quality 82"
+        }
+      ]
+    }
+  ]
+}

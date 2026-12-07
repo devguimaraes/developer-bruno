@@ -15,8 +15,10 @@ export interface HomeSection {
 
 /** Rota da página Sobre. O capítulo da home continua em /#sobre, alcançado pela rolagem. */
 export const ABOUT_PATH = "/sobre";
+/** Rota da página de Scripts. */
+export const SCRIPTS_PATH = "/scripts";
 
-/** Seções da home, na ordem do documento. */
+/** Seções da home e páginas próprias presentes no menu principal. */
 export const HOME_SECTIONS: readonly HomeSection[] = [
   // Fora do menu: entra no scroll spy para a ilha e as reações do Giro saberem onde o leitor está.
   { id: "servicos", menuKey: "menu.services", labelKey: "services.label", inMenu: false },
@@ -30,6 +32,13 @@ export const HOME_SECTIONS: readonly HomeSection[] = [
     href: ABOUT_PATH,
   },
   { id: "blog", menuKey: "menu.blog", labelKey: "posts.label", inMenu: true },
+  {
+    id: "scripts",
+    menuKey: "menu.scripts",
+    labelKey: "scripts.label",
+    inMenu: true,
+    href: SCRIPTS_PATH,
+  },
   { id: "contato", menuKey: "menu.contact", labelKey: "contact.label", inMenu: true },
 ];
 
@@ -43,10 +52,15 @@ export function sectionHref(section: HomeSection): string {
   return section.href ?? `/#${section.id}`;
 }
 
-/** Seção que a rota representa fora da home ("sobre" em /sobre), ou null. */
+/** Seção que a rota representa fora da home ("sobre" em /sobre, "scripts" em /scripts/*), ou null. */
 export function routeSectionId(pathname: string): string | null {
   const path = pathname.replace(/\/$/, "");
-  return HOME_SECTIONS.find(section => section.href === path)?.id ?? null;
+  return (
+    HOME_SECTIONS.find(
+      section =>
+        section.href !== undefined && (path === section.href || path.startsWith(`${section.href}/`))
+    )?.id ?? null
+  );
 }
 
 export type TabId = "home" | "projects" | "blog" | "contact";

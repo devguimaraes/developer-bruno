@@ -1,9 +1,11 @@
 import { ArrowUpRight } from "lucide-react";
+import { ArrowLink } from "@/components/giro/Button";
 import { CopyButton } from "@/components/giro/CopyButton";
 import { LanguageSwitch } from "@/components/giro/LanguageSwitch";
 import { contactData } from "@/config/site";
 import { useLocale } from "@/hooks/useLocale";
 import { t } from "@/lib/i18n";
+import { SCRIPTS_PATH } from "./sections";
 import { Signature } from "./Signature";
 
 const FOOTER_LINK_IDS = ["github", "linkedin"];
@@ -29,6 +31,7 @@ export function SiteFooter() {
         <LanguageSwitch groupLabel={t(locale, "language.group_label")} className="only-m" />
       </div>
       <nav className="g-site-footer__links">
+        <ArrowLink href={SCRIPTS_PATH}>{t(locale, "menu.scripts")}</ArrowLink>
         {links.map(link => (
           <a key={link.id} className="g-link" href={link.href}>
             {link.label}

@@ -104,8 +104,10 @@ describe("dockToneFor", () => {
     expect(dockToneFor("/", "fim")).toBe("light");
   });
 
-  it("o blog e os cases são de papel, então o trilho é de tinta", () => {
+  it("o blog, scripts e os cases são de papel, então o trilho é de tinta", () => {
     expect(dockToneFor("/blog/post", null)).toBe("dark");
+    expect(dockToneFor("/scripts", null)).toBe("dark");
+    expect(dockToneFor("/scripts/limpeza-windows-11", null)).toBe("dark");
     expect(dockToneFor("/projetos/atlas", null)).toBe("dark");
   });
 

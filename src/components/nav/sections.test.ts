@@ -10,13 +10,21 @@ import {
 } from "./sections";
 
 describe("HOME_SECTIONS", () => {
-  it("lista as seções da home na ordem do documento, com serviços logo depois do hero", () => {
-    expect(SECTION_IDS).toEqual(["servicos", "projetos", "processo", "sobre", "blog", "contato"]);
+  it("lista as seções da home e rotas de menu na ordem esperada", () => {
+    expect(SECTION_IDS).toEqual([
+      "servicos",
+      "projetos",
+      "processo",
+      "sobre",
+      "blog",
+      "scripts",
+      "contato",
+    ]);
   });
 
-  it("o menu da ilha leva as cinco seções, para o computador não ficar sem Blog e Contato", () => {
+  it("o menu da ilha leva as seis entradas principais, incluindo Scripts", () => {
     const inMenu = HOME_SECTIONS.filter(section => section.inMenu).map(section => section.id);
-    expect(inMenu).toEqual(["projetos", "processo", "sobre", "blog", "contato"]);
+    expect(inMenu).toEqual(["projetos", "processo", "sobre", "blog", "scripts", "contato"]);
   });
 });
 
@@ -28,15 +36,19 @@ describe("sectionHref", () => {
     expect(hrefs).toMatchObject({
       projetos: "/#projetos",
       sobre: "/sobre",
+      scripts: "/scripts",
       contato: "/#contato",
     });
   });
 });
 
 describe("routeSectionId", () => {
-  it("a página Sobre representa a seção sobre, com ou sem barra no fim", () => {
+  it("a página Sobre e as rotas de Scripts representam suas seções", () => {
     expect(routeSectionId("/sobre")).toBe("sobre");
     expect(routeSectionId("/sobre/")).toBe("sobre");
+    expect(routeSectionId("/scripts")).toBe("scripts");
+    expect(routeSectionId("/scripts/")).toBe("scripts");
+    expect(routeSectionId("/scripts/limpeza-windows-11")).toBe("scripts");
   });
 
   it("as outras rotas não representam seção", () => {
@@ -50,6 +62,11 @@ describe("islandLabel", () => {
   it("na página Sobre a ilha mostra o rótulo da seção", () => {
     expect(islandLabel("pt", null, "/sobre/")).toBe("// sobre");
     expect(islandLabel("en", null, "/sobre")).toBe("// about");
+  });
+
+  it("em Scripts e no detalhe a ilha mostra // scripts", () => {
+    expect(islandLabel("pt", null, "/scripts")).toBe("// scripts");
+    expect(islandLabel("en", null, "/scripts/limpeza-windows-11")).toBe("// scripts");
   });
 
   it("no blog continua valendo a aba da rota", () => {

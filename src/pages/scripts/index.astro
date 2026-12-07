@@ -1,0 +1,18 @@
+---
+import ScriptsPage from "@/components/pages/ScriptsPage";
+import Layout from "@/layouts/Layout.astro";
+import { t } from "@/lib/i18n";
+import { loadScripts } from "@/lib/scripts/loader";
+import { toScriptListItem } from "@/lib/scripts/schema";
+import "@/styles/giro-scripts.css";
+
+const scripts = (await loadScripts()).map(toScriptListItem);
+---
+
+<Layout
+  title={t("pt", "meta.scripts_title")}
+  description={t("pt", "meta.scripts_description")}
+  hideHeader
+>
+  <ScriptsPage scripts={scripts} client:load />
+</Layout>
