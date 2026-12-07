@@ -2,6 +2,51 @@
    Cores só por papel (--s-*), via g-papel, g-azul e g-tinta no elemento. Valores da prancha
    "Home" (desktop 1440, celular 390). */
 
+/* ---------- Abertura: hero e passagem de cor (azul -> papel) até Serviços ---------- */
+
+.ab {
+  position: relative;
+  overflow-x: clip;
+}
+
+.ab-stage {
+  position: relative;
+  box-sizing: border-box;
+}
+
+.ab-exit {
+  display: none;
+}
+
+[data-scenes="on"] .ab {
+  height: calc(100svh * 1.9);
+}
+
+[data-scenes="on"] .ab-stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+[data-scenes="on"] .ab-exit {
+  bottom: 12%;
+  left: 50%;
+  display: block;
+}
+
+/* O Giro escondido (antes da passagem de mão) não aparece nem captura nada. */
+.hs-actor[data-hidden] {
+  visibility: hidden;
+}
+
+@media (max-width: 768px) {
+  [data-scenes="on"] .ab-exit {
+    bottom: 170px;
+  }
+}
+
 /* ---------- Serviços: interfaces em camadas ---------- */
 
 /* O palco mede a largura do container (100cqw). Sem container-type a arte escala na viewport. */
@@ -330,6 +375,7 @@
 
 .pj-stage {
   position: relative;
+  isolation: isolate;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -337,6 +383,41 @@
   max-width: 1440px;
   margin: 0 auto;
   padding: 144px var(--G);
+}
+
+/* Grade piscante: mesma faixa de /sobre no topo e espelhada na base, atrás das janelas. */
+.pj-grid {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  width: 100vw;
+  height: 220px;
+  transform: translateX(-50%);
+  color: var(--azul-sinal);
+  pointer-events: none;
+}
+
+.pj-grid canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pj-grid--top {
+  top: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent);
+}
+
+.pj-grid--bottom {
+  bottom: 0;
+  -webkit-mask-image: linear-gradient(to top, #000 35%, transparent);
+  mask-image: linear-gradient(to top, #000 35%, transparent);
+}
+
+.pj-head {
+  position: relative;
+  z-index: 1;
 }
 
 .pj-big {
@@ -367,6 +448,8 @@
 }
 
 .pj-world {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 32px;
@@ -676,6 +759,7 @@
 
 [data-scenes="on"] .pj-out {
   position: absolute;
+  z-index: 2;
   top: calc(50dvh - var(--u) * 15);
   right: var(--G);
   width: calc(var(--u) * 30);
@@ -713,6 +797,9 @@
   .pj-stage {
     gap: 40px;
     padding: 88px var(--G);
+  }
+  .pj-grid {
+    height: 150px;
   }
   .pj-big {
     font-size: 96px;

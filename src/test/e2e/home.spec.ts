@@ -190,33 +190,24 @@ test.describe("Navegação Principal", () => {
     await expect(stats.first()).toHaveAttribute("target", "_blank");
   });
 
-  test("Deve publicar, falhar, tentar de novo e ficar pronto na tela de exemplo", async ({
+  test("Deve abrir o disco de passagem na abertura sem o capítulo Estados e mostrar a grade piscante em Projetos", async ({
     page,
   }) => {
     await page.goto("/");
     await waitForHydration(page);
-    // Batida "vazio" do capítulo Estados: t = 3 na linha de 10 unidades da abertura
+
+    await expect(page.locator(".ab-demo")).toHaveCount(0);
+    await expect(page.locator(".ab-grid")).toHaveCount(0);
+    await expect(page.locator("#projetos .pj-grid--top canvas")).toHaveCount(1);
+    await expect(page.locator("#projetos .pj-grid--bottom canvas")).toHaveCount(1);
+    await expect(page.locator("#fim .fn-tag")).toHaveCount(7);
+
+    // No fim da abertura o Giro vai para a parada exit e o disco de papel cobre a tela.
     await page.evaluate(() => {
       const s = document.getElementById("hero") as HTMLElement;
-      window.scrollTo(0, (s.offsetHeight - window.innerHeight) * 0.3);
+      window.scrollTo(0, (s.offsetHeight - window.innerHeight) * 0.9);
     });
-    await expect(page.locator('.ab-demo [data-stop="card"]')).toHaveCount(1);
-    await expect(page.locator('.ab-demo [data-stop="card-done"]')).toHaveCount(0);
-
-    const status = page.getByText(/^estado: /).first();
-    const word = page.locator(".ab-demo .dm-word").first();
-    await expect(status).toHaveText("estado: vazio");
-    await expect(word).toHaveText("vazio");
-
-    await page.getByRole("button", { name: "Publicar", exact: true }).click();
-    await expect(status).toHaveText("estado: carregando");
-    await expect(word).toHaveText("carregando");
-    await expect(status).toHaveText("estado: erro", { timeout: 4000 });
-    await expect(word).toHaveText("erro");
-
-    await page.getByRole("button", { name: "Tentar de novo" }).click();
-    await expect(status).toHaveText("estado: carregando");
-    await expect(status).toHaveText("estado: pronto", { timeout: 4000 });
-    await expect(word).toHaveText("No ar.");
+    await expect(page.locator("html")).toHaveAttribute("data-giro-hand", "story");
+    await expect(page.locator("html")).toHaveAttribute("data-giro-stop", "exit");
   });
 });

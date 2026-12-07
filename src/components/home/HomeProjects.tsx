@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { type CSSProperties, useCallback, useRef } from "react";
+import { FlickeringGrid } from "@/components/about/FlickeringGrid";
 import { StackLogo } from "@/components/giro/ToolLogo";
 import { homeCases, outcomeSites } from "@/data/projects";
 import { useLocale } from "@/hooks/useLocale";
@@ -164,6 +165,9 @@ export function HomeProjects() {
   return (
     <section className="pj-ch g-papel" id="projetos" aria-labelledby="pj-title" ref={sectionRef}>
       <div className="pj-stage">
+        <FlickeringGrid className="pj-grid pj-grid--top" />
+        <FlickeringGrid className="pj-grid pj-grid--bottom" />
+
         <div className="pj-head">
           <h2 className="pj-big" id="pj-title">
             <span className="pj-big__in">

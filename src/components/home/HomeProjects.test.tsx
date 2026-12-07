@@ -100,6 +100,16 @@ describe("HomeProjects", () => {
     expect(stops).toEqual(["pj-dot", "pj0", "pj1", "pj2", "pj3", "pj4", "pj-out", "pj-exit"]);
   });
 
+  it("renderiza as duas faixas decorativas da grade piscante no topo e na base do palco", () => {
+    const { container } = render(<HomeProjects />);
+    const top = container.querySelector(".pj-grid--top");
+    const bottom = container.querySelector(".pj-grid--bottom");
+    expect(top).toHaveAttribute("aria-hidden", "true");
+    expect(bottom).toHaveAttribute("aria-hidden", "true");
+    expect(top?.querySelector("canvas")).not.toBeNull();
+    expect(bottom?.querySelector("canvas")).not.toBeNull();
+  });
+
   it("troca título, textos e chamada quando o idioma é inglês", () => {
     setLocale("en");
     render(<HomeProjects />);

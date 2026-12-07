@@ -3,10 +3,9 @@ import { project } from "@/components/hero/stack";
 import { calcEndFloat, calcEndGap, calcEndStep, END_LAYERS, fitEndCamera } from "./end-stage";
 
 describe("END_LAYERS", () => {
-  it("lista as oito camadas em ordem de leitura, início em cima, com paradas fn0 a fn7", () => {
+  it("lista as sete camadas em ordem de leitura, início em cima, com paradas fn0 a fn6", () => {
     expect(END_LAYERS.map(l => l.id)).toEqual([
       "start",
-      "states",
       "services",
       "projects",
       "process",
@@ -14,18 +13,8 @@ describe("END_LAYERS", () => {
       "blog",
       "contact",
     ]);
-    expect(END_LAYERS.map(l => l.stop)).toEqual([
-      "fn0",
-      "fn1",
-      "fn2",
-      "fn3",
-      "fn4",
-      "fn5",
-      "fn6",
-      "fn7",
-    ]);
+    expect(END_LAYERS.map(l => l.stop)).toEqual(["fn0", "fn1", "fn2", "fn3", "fn4", "fn5", "fn6"]);
     expect(END_LAYERS.map(l => l.anchor)).toEqual([
-      "hero",
       "hero",
       "servicos",
       "projetos",
@@ -97,7 +86,7 @@ describe("fitEndCamera", () => {
       rzDeg: -45,
       fade: 1,
     };
-    const ys = [0, 7 * 62 + 30].flatMap(z =>
+    const ys = [0, (END_LAYERS.length - 1) * 62 + 30].flatMap(z =>
       [
         [0, 0],
         [420, 0],

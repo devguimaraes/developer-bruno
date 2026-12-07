@@ -34,7 +34,6 @@ const FOOTER_LINK_IDS = ["linkedin", "github"];
 /** Título gravado na face de cada placa. */
 const FACE_TITLES: Record<string, TranslationKey> = {
   start: "hero.title",
-  states: "story.end.face.states",
   services: "services.title",
   projects: "projects.title",
   process: "process.title",
@@ -46,15 +45,6 @@ const FACE_TITLES: Record<string, TranslationKey> = {
 /** Detalhes de cada face: só desenho, sem texto. */
 const FACE_DECOR: Record<string, ReactNode> = {
   start: <b className="fn-face__a" style={{ left: 30, bottom: 26, width: 86, height: 28 }} />,
-  states: (
-    <>
-      <b
-        className="fn-face__a"
-        style={{ right: 34, top: 150, width: 64, height: 64, borderRadius: "50%" }}
-      />
-      <b className="fn-face__s" style={{ left: 30, bottom: 30, width: 150, height: 9 }} />
-    </>
-  ),
   services: (
     <>
       <b
@@ -119,8 +109,8 @@ function plateStyle(): CSSProperties {
 }
 
 /**
- * Fim: a página vira pilha. As oito camadas (início, estados, serviços, projetos, processo, sobre,
- * blog, contato) abrem em vãos crescentes e a linha ao lado leva a cada capítulo. Sem data-scenes
+ * Fim: a página vira pilha. As sete camadas (início, serviços, projetos, processo, sobre, blog,
+ * contato) abrem em vãos crescentes e a linha ao lado leva a cada capítulo. Sem data-scenes
  * (sem JS ou movimento reduzido) é um título, a lista de links em ordem e o rodapé.
  */
 export function HomeEnd() {
