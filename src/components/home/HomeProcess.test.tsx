@@ -41,13 +41,26 @@ describe("HomeProcess", () => {
     expect(stops).toEqual(["pc0", "pc1", "pc2", "pc3"]);
   });
 
-  it("clicar numa estação mostra a etapa dela e acende a linha até ali", () => {
+  it("clicar numa estação mostra a etapa dela, ativa a cena correspondente e acende a linha até ali", () => {
     render(<HomeProcess />);
     fireEvent.click(screen.getByRole("button", { name: "Código" }));
 
     expect(screen.getByRole("button", { name: "Código" })).toHaveAttribute("aria-current", "step");
     const slots = document.querySelectorAll(".pc-slot");
     expect([...slots].map(s => s.classList.contains("is-on"))).toEqual([false, false, true, false]);
+    const scenes = document.querySelectorAll("[data-process-scene]");
+    expect([...scenes].map(s => s.getAttribute("data-process-scene"))).toEqual([
+      "talk",
+      "design",
+      "code",
+      "launch",
+    ]);
+    expect([...scenes].map(s => s.classList.contains("is-active"))).toEqual([
+      false,
+      false,
+      true,
+      false,
+    ]);
     const past = [...document.querySelectorAll(".pc-st")].map(s => s.classList.contains("is-past"));
     expect(past).toEqual([true, true, true, false]);
   });
