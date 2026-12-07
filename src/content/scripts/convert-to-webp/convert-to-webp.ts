@@ -8,6 +8,7 @@
  */
 
 import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { readdir, rename, stat, unlink } from "node:fs/promises";
 import { availableParallelism, cpus } from "node:os";
 import { extname, join, relative, resolve } from "node:path";
@@ -51,6 +52,7 @@ interface CliOptions {
 interface ScanResult {
   toConvert: string[];
   upToDate: number;
+  collisions: { target: string; sources: string[] }[];
 }
 
 interface ItemResult {
@@ -176,8 +178,7 @@ async function isUpToDate(imagePath: string): Promise<boolean> {
 }
 
 async function scanImages(dir: string, force: boolean): Promise<ScanResult> {
-  const toConvert: string[] = [];
-  let upToDate = 0;
+  const candidates: string[] = [];
 
   async function walk(current: string): Promise<void> {
     const entries = await readdir(current, { withFileTypes: true }).catch((error: unknown) => {
@@ -197,24 +198,53 @@ async function scanImages(dir: string, force: boolean): Promise<ScanResult> {
 
       if (!entry.isFile()) continue;
       if (!IMAGE_EXTENSIONS.has(extname(entry.name).toLowerCase())) continue;
-
-      if (!force && (await isUpToDate(fullPath))) {
-        upToDate += 1;
-        continue;
-      }
-      toConvert.push(fullPath);
+      candidates.push(fullPath);
     }
   }
 
   await walk(dir);
-  toConvert.sort();
-  return { toConvert, upToDate };
+  candidates.sort();
+
+  // Detect same-stem collisions (e.g. photo.png + photo.jpg -> photo.webp),
+  // using a case-insensitive key so macOS/Windows filesystems are also protected.
+  const byTarget = new Map<string, { target: string; sources: string[] }>();
+  for (const file of candidates) {
+    const target = toWebpPath(file);
+    const key = target.toLowerCase();
+    const group = byTarget.get(key);
+    if (group) {
+      group.sources.push(file);
+    } else {
+      byTarget.set(key, { target, sources: [file] });
+    }
+  }
+
+  const toConvert: string[] = [];
+  const collisions: { target: string; sources: string[] }[] = [];
+  let upToDate = 0;
+
+  for (const group of byTarget.values()) {
+    if (group.sources.length > 1) {
+      collisions.push(group);
+      continue;
+    }
+
+    const source = group.sources[0];
+    if (!source) continue;
+    if (!force && (await isUpToDate(source))) {
+      upToDate += 1;
+      continue;
+    }
+    toConvert.push(source);
+  }
+
+  return { toConvert, upToDate, collisions };
 }
 
 async function convertOne(imagePath: string, options: CliOptions): Promise<ItemResult> {
   const relPath = relative(options.targetDir, imagePath) || imagePath;
   const webpPath = toWebpPath(imagePath);
-  const tempPath = `${webpPath}.tmp-${process.pid}.webp`;
+  const tempPath = `${webpPath}.tmp-${process.pid}-${randomUUID().slice(0, 8)}.webp`;
 
   try {
     const srcStat = await stat(imagePath);
@@ -341,10 +371,26 @@ async function main(): Promise<void> {
   console.log("");
 
   const startedAt = Date.now();
-  const { toConvert, upToDate } = await scanImages(options.targetDir, options.force);
+  const { toConvert, upToDate, collisions } = await scanImages(options.targetDir, options.force);
+
+  if (collisions.length > 0) {
+    console.warn(
+      `  [warn] Skipped ${collisions.length} same-name collision(s) to avoid overwriting:`
+    );
+    for (const collision of collisions) {
+      const relTarget = relative(options.targetDir, collision.target) || collision.target;
+      const relSources = collision.sources
+        .map(src => relative(options.targetDir, src) || src)
+        .join(", ");
+      console.warn(`         ${relSources} -> ${relTarget}`);
+    }
+    console.warn("");
+  }
 
   if (toConvert.length === 0) {
-    console.log(`  Nothing to convert (${upToDate} image(s) already up to date).`);
+    console.log(
+      `  Nothing to convert (${upToDate} up to date, ${collisions.length} collision(s) skipped).`
+    );
     return;
   }
 
