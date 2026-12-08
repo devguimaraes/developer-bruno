@@ -11,7 +11,7 @@ import "@/styles/giro-share.css";
 
 export async function getStaticPaths() {
   const entries = await getCollection("blog");
-  const sortedEntries = [...entries].sort(
+  const sortedEntries = entries.toSorted(
     (a, b) =>
       convertBrazilianDate(b.data.date).getTime() - convertBrazilianDate(a.data.date).getTime()
   );

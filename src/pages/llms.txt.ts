@@ -8,7 +8,7 @@ import { postUrls } from "@/lib/blog/share";
 // Índice para IA (llmstxt.org): cada post com resumo e link para a versão em Markdown (#142).
 export const GET: APIRoute = async () => {
   const entries: BlogEntry[] = await getCollection("blog");
-  const posts = [...entries].sort(
+  const posts = entries.toSorted(
     (a, b) =>
       convertBrazilianDate(b.data.date).getTime() - convertBrazilianDate(a.data.date).getTime()
   );

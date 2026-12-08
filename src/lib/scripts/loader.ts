@@ -48,7 +48,9 @@ export async function loadScripts(
         rawJson = JSON.parse(metaContent);
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        throw new Error(`[scripts] Não foi possível ler ${slug}/meta.json: ${message}`);
+        throw new Error(`[scripts] Não foi possível ler ${slug}/meta.json: ${message}`, {
+          cause: error,
+        });
       }
 
       const parsed = scriptMetaSchema.safeParse(rawJson);
@@ -80,7 +82,8 @@ export async function loadScripts(
           } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
             throw new Error(
-              `[scripts] Arquivo "${variantMeta.file}" listado em ${slug}/meta.json não foi encontrado: ${message}`
+              `[scripts] Arquivo "${variantMeta.file}" listado em ${slug}/meta.json não foi encontrado: ${message}`,
+              { cause: error }
             );
           }
 
