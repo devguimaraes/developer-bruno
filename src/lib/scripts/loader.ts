@@ -2,13 +2,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { highlightScriptCode } from "./highlight";
-import {
-  formatScriptSize,
-  normalizeLocalized,
-  type ScriptEntry,
-  type ScriptVariant,
-  scriptMetaSchema,
-} from "./schema";
+import { formatScriptSize, type ScriptEntry, type ScriptVariant, scriptMetaSchema } from "./schema";
 
 const DEFAULT_SCRIPTS_DIR = resolve(process.cwd(), "src/content/scripts");
 
@@ -89,18 +83,8 @@ export async function loadScripts(
           const highlightedLines = await highlightScriptCode(code, variantMeta.lang);
 
           return {
-            extension: variantMeta.extension,
-            file: variantMeta.file,
-            lang: variantMeta.lang,
-            runtimeLabel: normalizeLocalized(variantMeta.runtimeLabel),
-            requirements: variantMeta.requirements.map(normalizeLocalized),
-            os: variantMeta.os,
-            usageSteps: variantMeta.usageSteps.map(step => ({
-              text: step.text,
-              code: step.code,
-              linkLabel: step.linkLabel ? normalizeLocalized(step.linkLabel) : undefined,
-              linkHref: step.linkHref,
-            })),
+            ...variantMeta,
+            fileHref: `/scripts/${slug}/${encodeURIComponent(variantMeta.file)}`,
             code,
             highlightedLines,
             sizeBytes,
@@ -112,7 +96,7 @@ export async function loadScripts(
 
       return {
         slug,
-        title: normalizeLocalized(meta.title),
+        title: meta.title,
         summary: meta.summary,
         note: meta.note,
         githubUrl: meta.githubUrl,

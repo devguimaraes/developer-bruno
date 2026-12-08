@@ -1,20 +1,29 @@
 import { ArrowUpRight, Download } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { FlickeringGrid } from "@/components/about/FlickeringGrid";
-import { ArrowLink, Button } from "@/components/giro/Button";
+import { ArrowLink, ButtonLink } from "@/components/giro/Button";
 import { CopyButton } from "@/components/giro/CopyButton";
 import { SCRIPTS_PATH } from "@/components/nav/sections";
 import { ScriptMeta, ScriptNoteBlock } from "@/components/scripts/ScriptMeta";
 import { ScriptVariantSwitcher } from "@/components/scripts/ScriptVariantSwitcher";
 import { useLocale } from "@/hooks/useLocale";
 import { t } from "@/lib/i18n";
-import type { ScriptEntry, ScriptVariant } from "@/lib/scripts/schema";
+import { fetchScriptText } from "@/lib/scripts/fetch-script-text";
+import type { ScriptDetail, ScriptDetailVariant } from "@/lib/scripts/schema";
 
 export interface ScriptDetailPageProps {
-  script: ScriptEntry;
+  script: ScriptDetail;
+  /**
+   * Um `<pre data-script-variant=".ext">` por variante, realçado no servidor pelo Astro.
+   * A página só alterna o `hidden` de cada um, sem receber o código nas props.
+   */
+  children?: ReactNode;
 }
 
-function findVariantIndexFromSearch(variants: readonly ScriptVariant[], search: string): number {
+function findVariantIndexFromSearch(
+  variants: readonly ScriptDetailVariant[],
+  search: string
+): number {
   const extParam = new URLSearchParams(search).get("ext")?.trim().toLowerCase();
   if (!extParam) return 0;
   const normalized = extParam.startsWith(".") ? extParam : `.${extParam}`;
@@ -22,39 +31,36 @@ function findVariantIndexFromSearch(variants: readonly ScriptVariant[], search: 
   return Math.max(found, 0);
 }
 
-function downloadScriptFile(filename: string, code: string): void {
-  const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.style.display = "none";
-  document.body.append(link);
-  link.click();
-  link.remove();
-  // Adia a revogação para evitar abortar o download em navegadores que leem o Blob de forma assíncrona.
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 /** Página de detalhe (/scripts/[slug]): download, cópia, instruções de uso e código destacado. */
-export default function ScriptDetailPage({ script }: ScriptDetailPageProps) {
+export default function ScriptDetailPage({ script, children }: ScriptDetailPageProps) {
   const locale = useLocale();
-  const [variantIndex, setVariantIndex] = useState(0);
-
-  useEffect(() => {
-    setVariantIndex(findVariantIndexFromSearch(script.variants, window.location.search));
-  }, [script.variants]);
-
+  // No build não há window: o HTML estático sai com a primeira variante.
+  const [variantIndex, setVariantIndex] = useState(() =>
+    typeof window === "undefined"
+      ? 0
+      : findVariantIndexFromSearch(script.variants, window.location.search)
+  );
+  const sourceRef = useRef<HTMLElement>(null);
   const variant = script.variants[variantIndex] ?? script.variants[0];
+  const activeExtension = variant?.extension;
+
+  useLayoutEffect(() => {
+    const blocks = sourceRef.current?.querySelectorAll<HTMLElement>("[data-script-variant]") ?? [];
+    for (const block of blocks) {
+      block.hidden = block.dataset.scriptVariant !== activeExtension;
+    }
+  }, [activeExtension]);
+
   if (!variant) return null;
 
   const title = script.title[locale];
   const runtimeLabel = variant.runtimeLabel[locale];
+  const copyVariant = () => fetchScriptText(variant.fileHref);
 
   function handleSelectVariant(index: number) {
     setVariantIndex(index);
     const chosen = script.variants[index];
-    if (!chosen || typeof window === "undefined") return;
+    if (!chosen) return;
     const url = new URL(window.location.href);
     url.searchParams.set("ext", chosen.extension.replace(/^\./, ""));
     window.history.replaceState({}, "", url.toString());
@@ -86,18 +92,19 @@ export default function ScriptDetailPage({ script }: ScriptDetailPageProps) {
             />
 
             <div className="script-detail__actions">
-              <Button
+              <ButtonLink
                 variant="secondary"
                 size="sm"
+                href={variant.fileHref}
+                download={variant.file}
                 lead={<Download className="g-icon" aria-hidden="true" />}
-                onClick={() => downloadScriptFile(variant.file, variant.code)}
                 aria-label={t(locale, "scripts.detail.download_accessible", { file: variant.file })}
               >
                 {t(locale, "scripts.detail.download")}
-              </Button>
+              </ButtonLink>
 
               <CopyButton
-                value={variant.code}
+                value={copyVariant}
                 copyLabel={t(locale, "scripts.detail.copy_code")}
                 copiedLabel={t(locale, "scripts.copied")}
                 errorLabel={t(locale, "post.code.copy_error")}
@@ -167,11 +174,11 @@ export default function ScriptDetailPage({ script }: ScriptDetailPageProps) {
         </section>
 
         <section className="script-source" aria-label={t(locale, "scripts.detail.source_label")}>
-          <figure className="g-code script-code">
+          <figure className="g-code script-code" ref={sourceRef}>
             <div className="g-code__head script-code__head">
               <span className="g-code__lang">{`// ${variant.file}`}</span>
               <CopyButton
-                value={variant.code}
+                value={copyVariant}
                 copyLabel={t(locale, "post.code.copy")}
                 copiedLabel={t(locale, "post.code.copied")}
                 errorLabel={t(locale, "post.code.copy_error")}
@@ -179,25 +186,7 @@ export default function ScriptDetailPage({ script }: ScriptDetailPageProps) {
                 accessibleName={t(locale, "scripts.copy_accessible", { file: variant.file })}
               />
             </div>
-            <pre className="g-code__body script-code__body">
-              <code className="script-code__lines">
-                {variant.highlightedLines.map(line => (
-                  <span key={`${variant.extension}-line-${line.number}`} className="line">
-                    {line.tokens.map(token => (
-                      <span
-                        key={token.offset}
-                        style={{
-                          color: token.color,
-                          fontStyle: token.italic ? "italic" : undefined,
-                        }}
-                      >
-                        {token.text}
-                      </span>
-                    ))}
-                  </span>
-                ))}
-              </code>
-            </pre>
+            {children}
           </figure>
         </section>
       </div>
