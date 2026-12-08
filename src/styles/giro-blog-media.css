@@ -1,0 +1,221 @@
+/* Capa e mídia do blog (#142, desenho A · Pauta). Usado na lista e no post.
+   Cantos de 14 px; a proporção vem de quem usa (`data-variant`). */
+
+.b-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--tinta);
+  color: var(--papel);
+  container-type: inline-size;
+}
+
+.b-cover[data-variant="feature"],
+.b-cover[data-variant="inline"] {
+  aspect-ratio: 16 / 9;
+}
+
+.b-cover[data-variant="row"] {
+  aspect-ratio: 4 / 3;
+}
+
+.b-cover[data-variant="thumb"] {
+  width: 112px;
+  height: 84px;
+  border-radius: 10px;
+}
+
+/* Na hero a capa sangra: sem canto, altura de quem a contém. */
+.b-cover[data-variant="hero"] {
+  border-radius: 0;
+  height: 100%;
+}
+
+.b-cover__media {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Capa tipográfica: a palavra da categoria em Anybody 900 larga, sangrando pela base. */
+.b-cover[data-type="type"][data-tone="tinta"] {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.b-cover[data-type="type"][data-tone="azul"] {
+  background: var(--azul-sinal);
+  color: var(--lima);
+}
+
+.b-cover[data-type="type"][data-tone="nevoa"] {
+  background: var(--s-raised);
+  color: var(--azul-sinal);
+}
+
+.b-cover__word {
+  position: absolute;
+  left: 6cqw;
+  bottom: -0.2em;
+  font-family: var(--font-sans);
+  font-weight: 900;
+  font-stretch: 150%;
+  /* Cada letra larga ocupa ~1em: a palavra cabe em ~85% da capa até o teto do desenho. */
+  font-size: min(26cqw, 84cqw / var(--b-letters, 3));
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.b-cover[data-variant="thumb"] .b-cover__word {
+  left: 8px;
+  font-size: min(52cqw, 80cqw / var(--b-letters, 2));
+}
+
+/* Selos em Geist Serif abaixo do mínimo de 21 px do DS: aprovado no canvas da #142. */
+.b-cover__pill,
+.b-cover__badge {
+  position: absolute;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.b-cover__badge {
+  top: 16px;
+  height: 28px;
+}
+
+.b-cover__pill {
+  bottom: 14px;
+  height: 24px;
+  padding: 0 10px;
+}
+
+.b-cover[data-variant="thumb"] .b-cover__pill {
+  display: none;
+}
+
+.b-cover__toggle {
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--papel);
+  cursor: pointer;
+}
+
+.b-cover__play,
+.b-cover__play-badge {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--lima);
+  color: var(--tinta);
+}
+
+.b-cover__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  translate: -50% -50%;
+  cursor: pointer;
+}
+
+.b-cover__play .g-icon,
+.b-cover__play-badge .g-icon {
+  fill: currentColor;
+}
+
+.b-cover__play-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 32px;
+  height: 32px;
+}
+
+.b-cover__play-badge .g-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.b-cover__toggle:focus-visible,
+.b-cover__play:focus-visible,
+.b-cover__retry:focus-visible {
+  outline: 2px solid var(--lima);
+  outline-offset: 2px;
+}
+
+.b-cover__loading,
+.b-cover__error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+}
+
+.b-cover__loading {
+  background: rgb(11 12 31 / 0.55);
+}
+
+.b-cover__error {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.b-cover__error p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.b-cover__retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lima);
+  color: var(--tinta);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-stretch: 110%;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.b-cover[data-variant="thumb"] .b-cover__error p,
+.b-cover[data-variant="thumb"] .b-cover__retry {
+  display: none;
+}

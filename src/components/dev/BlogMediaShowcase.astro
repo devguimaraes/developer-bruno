@@ -1,0 +1,41 @@
+---
+import { PostCover } from "@/components/blog/PostCover";
+import { EMPTY_VTT, LOOP_MP4, LOOP_POSTER } from "./blog-media-fixtures";
+import "@/styles/giro-blog-media.css";
+
+// Estados da capa e da mídia do blog (#142) para conferir no navegador e no e2e de movimento reduzido.
+const word = { tags: ["Arquitetura"] };
+const gif = { type: "gif" as const, src: LOOP_MP4, poster: LOOP_POSTER, alt: "Ponto lima cruzando o azul" };
+const video = {
+  type: "video" as const,
+  src: LOOP_MP4,
+  poster: LOOP_POSTER,
+  alt: "Vídeo de teste",
+  captions: EMPTY_VTT,
+};
+const broken = { ...video, src: "/uploads/blog/nao-existe.mp4" };
+const image = {
+  type: "image" as const,
+  src: "/uploads/blog/incident-timeline-abril-2026.svg",
+  alt: "Linha do tempo dos incidentes de abril de 2026",
+  focus: "left center",
+};
+---
+
+<section class="g-papel" style="padding: 48px var(--G); display: grid; gap: 32px;">
+  <p class="g-eyebrow">// blog · mídia</p>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px;">
+    <div data-dev-cover="type-tinta"><PostCover slug="c" word={{ tags: ["npm"] }} variant="row" /></div>
+    <div data-dev-cover="type-azul"><PostCover slug="a" word={{ tags: ["IA"] }} variant="row" /></div>
+    <div data-dev-cover="type-nevoa"><PostCover slug="b" word={word} variant="row" /></div>
+    <div data-dev-cover="image"><PostCover slug="i" cover={image} word={word} variant="inline" /></div>
+    <div data-dev-cover="gif"><PostCover client:load slug="g" cover={gif} word={word} variant="inline" /></div>
+    <div data-dev-cover="video"><PostCover client:load slug="v" cover={video} word={word} variant="inline" /></div>
+    <div data-dev-cover="error"><PostCover client:load slug="e" cover={broken} word={word} variant="inline" /></div>
+    <div data-dev-cover="thumb" style="display: flex; gap: 12px;">
+      <PostCover slug="t1" word={{ tags: ["IA"] }} variant="thumb" />
+      <PostCover slug="t2" cover={gif} word={word} variant="thumb" />
+      <PostCover slug="t3" cover={video} word={word} variant="thumb" />
+    </div>
+  </div>
+</section>

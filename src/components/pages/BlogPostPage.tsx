@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   type ReactNode,
   type RefObject,
   useEffect,
@@ -8,16 +9,21 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { PostCover } from "@/components/blog/PostCover";
+import { ReadingRail } from "@/components/blog/ReadingRail";
+import { minutesLeft, useTextSize } from "@/components/blog/reading-rail";
+import { ShareBar } from "@/components/blog/ShareBar";
+import { Giro } from "@/components/brand/Giro";
 import { ArrowLink } from "@/components/giro/Button";
 import { CodeBlock } from "@/components/giro/CodeBlock";
 import { CopyButton } from "@/components/giro/CopyButton";
-import { PostRow } from "@/components/giro/PostRow";
 import { PostToc } from "@/components/giro/PostToc";
 import { siteConfig } from "@/config/site";
 import { useLocale } from "@/hooks/useLocale";
 import { toISODate } from "@/lib/blog";
 import { parseReadingTime } from "@/lib/blog/content";
 import { type ArticleHeading, headingsFromMarkdown } from "@/lib/blog/headings";
+import { postToMarkdown, postUrls } from "@/lib/blog/share";
 import { formatDate, type Locale, t } from "@/lib/i18n";
 import type { BlogPost } from "@/types/blog";
 import { activeSectionAt, articleProgress, readLineRatioOf, subscribeFrames } from "../nav/scroll";
@@ -42,6 +48,8 @@ interface CodeRecord {
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const FOLLOWING_LIMIT = 2;
+
+type CssVars = CSSProperties & { [name: `--${string}`]: string };
 
 function bareLabel(label: string): string {
   return label.replace(/^\/\/\s*/, "");
@@ -258,96 +266,192 @@ const BlogPostPage = ({ post, following = [], children }: BlogPostPageClientProp
   const parsed = useMemo(() => headingsFromMarkdown(post.content), [post.content]);
   const { items, progress, activeId } = useArticleReading(articleRef, parsed);
   const codeBlocks = useCodeBlocks(articleRef, children);
+  const textSize = useTextSize();
   const languageNote = t(locale, "post.language_note");
   const category = post.tags[0] ?? "post";
   const published = publishedOn(post.date);
+  const readMinutes = parseReadingTime(post.readTime);
   const articleReadTime = minutesLabel(locale, post.readTime);
   const progressText =
     progress >= 100 ? t(locale, "post.progress_done") : t(locale, "post.progress", { n: progress });
+  const remaining = readMinutes === undefined ? null : minutesLeft(readMinutes, progress) || null;
   const related = following.slice(0, FOLLOWING_LIMIT);
+  const summary = post.summary ?? [];
+  // Legenda e crédito dividem a pílula da capa.
+  const caption = [post.image?.caption, post.image?.credit].filter(Boolean).join(" · ");
+  const markdown = useMemo(
+    () =>
+      postToMarkdown({
+        title: post.title,
+        author: post.author,
+        date: toISODate(post.date),
+        url: postUrls(post.slug).page,
+        body: post.content,
+      }),
+    [post.title, post.author, post.date, post.slug, post.content]
+  );
+  const articleStyle: CssVars | undefined =
+    textSize.chosen === null ? undefined : { "--post-fs": `${textSize.chosen}px` };
+  const tocTitle = bareLabel(t(locale, "post.toc_label"));
 
   return (
     <div className="post-page g-papel">
-      <div className="post-page__inner">
-        <ArrowLink back href="/blog" className="post-back post-back--desktop">
-          {t(locale, "post.back")}
-        </ArrowLink>
-        <ArrowLink back href="/blog" className="post-back post-back--mobile">
-          {t(locale, "post.back_mobile")}
-        </ArrowLink>
+      <div className="post-topbar">
+        <div className="post-topbar__row">
+          <ArrowLink back href="/blog" className="post-back post-back--mobile">
+            {t(locale, "post.back_mobile")}
+          </ArrowLink>
+          <span className="micro post-topbar__progress">
+            <Giro state="loading" progress={progress} size={22} />
+            {`${progress}%`}
+          </span>
+        </div>
+        <div className="post-topbar__bar" aria-hidden="true">
+          <span style={{ width: `${progress}%` }} />
+        </div>
+      </div>
 
-        <header className="post-header">
-          <p className="g-eyebrow">{t(locale, "post.kicker", { category })}</p>
-          <h1 className="titulo-1 post-title">{post.title}</h1>
-          {languageNote ? <p className="rotulo post-language-note">{languageNote}</p> : null}
-          {post.excerpt ? <p className="corpo-l post-lead">{post.excerpt}</p> : null}
-          <div className="post-meta">
-            {published ? (
-              <time className="micro" dateTime={published.iso}>
-                {formatDate(locale, published.date)}
-              </time>
-            ) : null}
-            <span className="micro">{articleReadTime}</span>
-            <p className="post-progress">{progressText}</p>
-            <CopyButton
-              value={`${siteConfig.domain}/blog/${post.slug}`}
-              copyLabel={t(locale, "post.link.copy")}
-              copiedLabel={t(locale, "post.link.copied")}
-              errorLabel={t(locale, "post.link.copy_error")}
-              errorHint={t(locale, "post.link.copy_error_hint")}
-            />
+      <header className="post-hero">
+        <div className="post-hero__text">
+          <div className="post-hero__top">
+            <ArrowLink back href="/blog" className="post-back post-back--desktop">
+              {t(locale, "post.back")}
+            </ArrowLink>
+            <p className="g-eyebrow post-kicker">{t(locale, "post.kicker", { category })}</p>
           </div>
-        </header>
+          <div className="post-hero__head">
+            <h1 className="post-title">{post.title}</h1>
+            {languageNote ? <p className="rotulo post-language-note">{languageNote}</p> : null}
+            {post.excerpt ? <p className="post-lead">{post.excerpt}</p> : null}
+          </div>
+          <div className="post-author">
+            <img
+              className="post-author__avatar"
+              src={siteConfig.avatar}
+              alt=""
+              width={40}
+              height={40}
+            />
+            <div className="post-author__text">
+              <span className="post-author__name">{post.author}</span>
+              <span className="micro post-author__meta">
+                {published ? (
+                  <time dateTime={published.iso}>{formatDate(locale, published.date)}</time>
+                ) : null}
+                {published ? " · " : null}
+                {articleReadTime}
+              </span>
+            </div>
+            <div className="post-author__share">
+              <ShareBar title={post.title} slug={post.slug} markdown={markdown} />
+            </div>
+          </div>
+        </div>
+        <figure className="post-hero__cover">
+          <PostCover variant="hero" priority slug={post.slug} cover={post.image} word={post} />
+          {caption ? <figcaption className="post-hero__caption">{caption}</figcaption> : null}
+        </figure>
+      </header>
 
+      <div className="post-body">
         <div className="post-layout">
+          <ReadingRail
+            progress={progress}
+            progressText={progressText}
+            remaining={remaining}
+            size={textSize.size}
+            onSmaller={() => textSize.change(-1)}
+            onBigger={() => textSize.change(1)}
+          />
+
           <div className="post-main">
+            {items.length > 0 ? (
+              <details className="post-toc-mobile">
+                <summary className="post-toc-mobile__summary">
+                  {t(locale, "post.toc_count", { n: items.length })}
+                </summary>
+                <PostToc title={tocTitle} items={items} activeId={activeId} />
+              </details>
+            ) : null}
+
             <article
               ref={articleRef}
               className="post-article"
               data-reading-root=""
               data-read-line="0.7"
+              style={articleStyle}
             >
-              <div data-markdown-content>{children}</div>
-              <p className="g-eyebrow post-end">{t(locale, "post.end_mark")}</p>
+              {summary.length > 0 ? (
+                <aside className="post-summary" aria-labelledby="post-summary-label">
+                  <p id="post-summary-label" className="g-eyebrow post-summary__label">
+                    {t(locale, "post.summary_label")}
+                  </p>
+                  <ul className="post-summary__list" lang="pt-BR">
+                    {summary.map(item => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </aside>
+              ) : null}
+              <div data-markdown-content lang="pt-BR">
+                {children}
+              </div>
+              <p className="g-eyebrow post-end">
+                <Giro state="done" size={28} />
+                <span>{t(locale, "post.end_mark")}</span>
+              </p>
               {codeBlocks.map(record =>
                 createPortal(<PostCode key={record.id} record={record} />, record.target)
               )}
             </article>
-
-            {related.length > 0 ? (
-              <section className="post-more" aria-labelledby="post-keep-reading">
-                <p id="post-keep-reading" className="g-eyebrow post-more__label">
-                  {t(locale, "post.keep_reading")}
-                </p>
-                {related.map(item => {
-                  const itemDate = publishedOn(item.date);
-                  return (
-                    <PostRow
-                      key={item.slug}
-                      href={`/blog/${item.slug}`}
-                      date={itemDate ? formatDate(locale, itemDate.date) : item.date}
-                      dateTime={itemDate?.iso ?? item.date}
-                      title={item.title}
-                      category={item.tags[0] ?? category}
-                      readTime={rowReadTime(locale, item.readTime)}
-                      excerpt={item.excerpt}
-                    />
-                  );
-                })}
-              </section>
-            ) : null}
           </div>
 
           {items.length > 0 ? (
             <aside className="post-rail">
-              <PostToc
-                title={bareLabel(t(locale, "post.toc_label"))}
-                items={items}
-                activeId={activeId}
-              />
+              <PostToc title={tocTitle} items={items} activeId={activeId} />
             </aside>
           ) : null}
         </div>
+
+        {related.length > 0 ? (
+          <section className="post-more" aria-labelledby="post-keep-reading">
+            <p id="post-keep-reading" className="g-eyebrow post-more__label">
+              {t(locale, "post.keep_reading")}
+            </p>
+            <div className="post-more__grid">
+              {related.map(item => {
+                const itemDate = publishedOn(item.date);
+                const itemCategory = item.tags[0] ?? category;
+                return (
+                  <div key={item.slug} className="post-next">
+                    <PostCover
+                      variant="row"
+                      slug={item.slug}
+                      cover={item.image}
+                      word={item}
+                      className="post-next__cover"
+                    />
+                    <div className="post-next__text">
+                      <span className="micro post-next__kicker">
+                        {itemCategory.toLowerCase()}
+                        {itemDate ? " · " : null}
+                        {itemDate ? (
+                          <time dateTime={itemDate.iso}>{formatDate(locale, itemDate.date)}</time>
+                        ) : null}
+                      </span>
+                      <a className="post-next__title" href={`/blog/${item.slug}`}>
+                        {item.title}
+                      </a>
+                      <span className="micro post-next__time">
+                        {rowReadTime(locale, item.readTime)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
       </div>
     </div>
   );

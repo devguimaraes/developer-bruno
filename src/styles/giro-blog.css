@@ -1,5 +1,6 @@
-/* Página do blog (issue #56). Superfície de leitura.
-   Tokens e componentes vêm de giro.css, giro-actions.css, giro-content.css e giro-fields.css. */
+/* Lista do blog (#56, desenho A · Pauta da #142). Superfície de leitura.
+   Tokens e componentes vêm de giro.css, giro-actions.css, giro-content.css e giro-fields.css.
+   A capa (`.b-cover`) vem de giro-blog-media.css. */
 
 .blog-page {
   box-sizing: border-box;
@@ -10,17 +11,22 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 64px;
+  gap: 48px;
   max-width: 1440px;
   margin: 0 auto;
   /* Sem link de volta no topo: o título começa com o dobro do respiro das outras páginas. */
   padding: calc(var(--page-top) * 2) var(--G) var(--page-bottom);
 }
+.blog-page a {
+  color: inherit;
+  text-decoration: none;
+}
 .blog-page__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 24px 48px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
 }
 .blog-page__intro {
   display: flex;
@@ -34,11 +40,11 @@
 .blog-page__title {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 136px;
-  line-height: 0.86;
+  font-size: clamp(44px, 6vw, 72px);
+  line-height: 1;
   font-weight: 900;
   font-stretch: 115%;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
 }
 .blog-page__description {
   margin: 0;
@@ -47,25 +53,13 @@
   font: var(--text-corpo-l);
   text-wrap: pretty;
 }
-.blog-page__count {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
+.blog-page__summary {
   margin: 0;
-}
-.blog-page__count-value {
-  font-family: var(--font-sans);
-  font-size: 72px;
-  line-height: 0.9;
-  font-weight: 900;
-  font-stretch: 115%;
-  letter-spacing: -0.03em;
-}
-.blog-page__count-label {
   color: var(--s-muted);
-  font: var(--text-micro);
+  font: var(--text-rotulo);
 }
+
+/* Filtro: borda de tinta em cima e chips em Geist Serif. Só aqui: a home e o contato não mudam. */
 .blog-page__filters {
   position: relative;
   display: flex;
@@ -73,8 +67,9 @@
   gap: 8px;
   min-width: 0;
   margin: 0;
-  padding: 0;
+  padding: 16px 0 0;
   border: 0;
+  border-top: 1px solid var(--s-fg);
 }
 /* legend não entra no flex: o nome acessível fica só para leitor de tela. */
 .blog-page__filters legend {
@@ -88,51 +83,286 @@
   white-space: nowrap;
   border: 0;
 }
-.blog-page__list {
-  border-bottom: 1px solid var(--s-line);
+.blog-page__filters .g-chip {
+  flex: none;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-stretch: normal;
+  font-size: 18px;
 }
-/* Título de post em Geist Serif. O "Blog" do topo segue em Anybody: é título de página. */
-.blog-page__list .g-post-row__title {
+
+/* Rótulo de bloco ("// últimas", "// mais posts") e micro texto em mono. */
+.blog-label {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--s-fg);
+  color: var(--azul-sinal);
+  font: var(--text-rotulo);
+}
+.blog-micro {
+  margin: 0;
+  color: var(--s-muted);
+  font: var(--text-micro);
+}
+.blog-micro--accent {
+  color: var(--azul-sinal);
+  text-transform: lowercase;
+}
+.blog-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+/* Link esticado: o título é o único link do card e cobre o card inteiro, capa incluída.
+   Assim a capa não repete o link (nem fica fora da árvore de acessibilidade). */
+.blog-feature,
+.blog-latest__item,
+.blog-row {
+  position: relative;
+}
+.blog-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+/* GIF tem botão de pausa: a capa fica acima do link para o botão receber o clique. */
+.blog-page .b-cover[data-type="gif"] {
+  z-index: 1;
+}
+
+/* Destaque e últimas */
+.blog-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 48px;
+}
+.blog-feature {
+  flex: 2 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.blog-feature__cover {
+  display: block;
+}
+.blog-feature__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 760px;
+}
+.blog-feature__flag {
+  display: none;
+}
+.blog-feature__title,
+.blog-latest__title,
+.blog-row__title {
+  margin: 0;
   font-family: var(--font-serif);
   font-weight: 400;
   font-stretch: 100%;
-  letter-spacing: -0.01em;
 }
+.blog-feature__title {
+  font-size: clamp(30px, 3.4vw, 48px);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.blog-feature__excerpt,
+.blog-row__excerpt {
+  margin: 0;
+  color: var(--s-muted);
+  font-size: 17px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.blog-feature__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  color: var(--s-muted);
+  font: var(--text-micro);
+}
+.blog-feature__avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.blog-feature__author {
+  color: var(--s-fg);
+}
+.blog-feature__author[aria-hidden="true"] {
+  color: var(--s-muted);
+}
+
+.blog-latest {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.blog-latest > .blog-label {
+  margin-bottom: 4px;
+}
+.blog-latest__item {
+  display: flex;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--s-line);
+}
+.blog-latest__text {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.blog-latest__title {
+  font-size: 22px;
+  line-height: 1.15;
+}
+.blog-latest__thumb {
+  flex: none;
+  display: block;
+}
+
+/* Mais posts */
+.blog-more {
+  display: flex;
+  flex-direction: column;
+}
+.blog-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--s-line);
+}
+.blog-row__cover {
+  flex: 0 1 320px;
+  min-width: 0;
+  display: block;
+}
+.blog-row__body {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+}
+.blog-row__title {
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1.12;
+}
+.blog-row__excerpt {
+  max-width: 640px;
+}
+
 .blog-page__more {
   display: flex;
   justify-content: center;
 }
-
-@media (max-width: 900px) {
-  .blog-page__head {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .blog-page__count {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 10px;
-  }
-  .blog-page__count-value {
-    font-size: 40px;
-  }
+.blog-page__end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--s-muted);
+  font: var(--text-rotulo);
 }
 
 @media (max-width: 640px) {
   .blog-page__inner {
-    gap: 40px;
+    gap: 32px;
   }
   .blog-page__title {
-    font-size: 58px;
+    font-size: 44px;
   }
-  .blog-page__list .g-post-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px 16px;
+  .blog-page__description {
+    font-size: 17px;
   }
-  .blog-page__list .g-post-row__date {
-    grid-column: 1 / -1;
-    padding-top: 0;
+  /* Chips numa linha só, que rola na horizontal e sangra até a borda da tela. */
+  .blog-page__filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-right: calc(var(--G) * -1);
+    padding-right: var(--G);
+    scrollbar-width: none;
   }
-  .blog-page__list .g-post-row__title {
+  .blog-page__filters::-webkit-scrollbar {
+    display: none;
+  }
+  .blog-top {
+    gap: 32px;
+  }
+  .blog-feature {
+    flex-basis: 100%;
+    gap: 12px;
+  }
+  /* A capa do destaque sangra: sem canto e do tamanho da tela. */
+  .blog-feature__cover {
+    margin-inline: calc(var(--G) * -1);
+  }
+  .blog-feature__cover .b-cover {
+    border-radius: 0;
+  }
+  .blog-feature__cover .b-cover__badge {
+    display: none;
+  }
+  .blog-feature__flag {
+    display: inline;
+  }
+  .blog-feature__body {
+    gap: 10px;
+  }
+  .blog-feature__title {
+    font-size: 30px;
+    line-height: 1.05;
+  }
+  .blog-feature__excerpt {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  /* No celular a meta fica só com data e tempo de leitura. */
+  .blog-feature__avatar,
+  .blog-feature__author {
+    display: none;
+  }
+  .blog-latest {
+    flex-basis: 100%;
+  }
+  .blog-latest__item {
+    gap: 14px;
+    padding: 16px 0;
+  }
+  .blog-latest__text {
+    gap: 6px;
+  }
+  .blog-latest__title {
     font-size: 21px;
+  }
+  .blog-latest .b-cover[data-variant="thumb"] {
+    width: 96px;
+    height: 72px;
+  }
+  .blog-latest .b-cover[data-variant="thumb"] .b-cover__word {
+    left: 6px;
+  }
+  .blog-row {
+    padding: 24px 0;
+  }
+  .blog-row__cover {
+    flex-basis: 100%;
+  }
+  .blog-row__body {
+    flex-basis: 100%;
   }
 }

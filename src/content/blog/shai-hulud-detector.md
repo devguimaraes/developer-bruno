@@ -4,6 +4,7 @@ date: "2025-11-25"
 readTime: "4 min"
 tags: ["Segurança", "NPM", "TypeScript", "Scripts"]
 excerpt: "Um script TypeScript para detectar pacotes comprometidos pelo ataque Shai-Hulud 2.0 em projetos Node.js."
+coverWord: "npm"
 ---
 
 # Shai-Hulud 2 Detector TS: Proteja seu Projeto NPM 🛡️

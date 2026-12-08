@@ -12,8 +12,8 @@ test.describe("Fluxo do Blog", () => {
     // O h1 da página de blog é "Blog" (i18n blog.heading)
     await expect(page.locator("h1").first()).toHaveText("Blog");
 
-    // Os cards de post são links <a> com href /blog/{slug}
-    const blogCards = page.locator("a[href^='/blog/']");
+    // Cada post da lista tem um link no título (h2 no destaque, h3 nas outras), com href /blog/{slug}
+    const blogCards = page.locator("main :is(h2, h3) > a[href^='/blog/']");
     await blogCards.first().waitFor({ state: "visible", timeout: 15000 });
     await expect(blogCards.first()).toBeVisible();
 
@@ -21,7 +21,7 @@ test.describe("Fluxo do Blog", () => {
     expect(initialCount).toBeGreaterThan(0);
 
     // Pega o título do primeiro post para comparar depois
-    const firstPostTitle = await blogCards.first().locator("h3").textContent();
+    const firstPostTitle = await blogCards.first().textContent();
 
     const postHref = await blogCards.first().getAttribute("href");
     expect(postHref).toMatch(/^\/blog\/.+/);

@@ -4,6 +4,7 @@ date: "2025-11-18"
 readTime: "6 min"
 tags: ["TypeScript", "Performance", "Otimização", "Build"]
 excerpt: "Técnicas avançadas para melhorar a performance de compilação e runtime em projetos TypeScript."
+coverWord: "tsc"
 ---
 
 # TypeScript Performance: Otimizações Avançadas ⚡

@@ -13,16 +13,24 @@ tags:
   - OAuth
   - Incidentes
 author: Bruno Guimarães
-image: /uploads/blog/incident-timeline-abril-2026.svg
+image:
+  type: image
+  src: /uploads/blog/incident-timeline-abril-2026.svg
+  alt: Linha do tempo dos incidentes de abril de 2026
+  caption: Linha do tempo dos incidentes de abril de 2026
+  focus: left center
+  ogImage: /uploads/blog/incident-timeline-abril-2026-og.png
+summary:
+  - "Os dois casos não são iguais: na Vercel, cadeia de confiança e OAuth; na Lovable, autorização e visibilidade de projetos."
+  - Variável "não sensível" em ambiente real tende a virar segredo explorável.
+  - "O plano de mitigação vem em três prazos: 24 horas, 7 dias e 30 dias."
 featured: true
 ---
 # Vercel + Lovable: o que realmente vazou e como mitigar agora
 
-![Linha do tempo dos incidentes de abril de 2026](/uploads/blog/incident-timeline-abril-2026.svg)
-
 > Referência editorial da cobertura: TechCrunch (artigo de 20 de abril de 2026).
 
-Nos últimos dias, os nomes **Vercel** e **Lovable** apareceram juntos em muitas discussões sobre "hack". O problema é que, tecnicamente, os casos não são iguais.
+Nos últimos dias, os nomes **Vercel** e **Lovable** apareceram juntos em muitas discussões sobre "hack". O problema é que, tecnicamente, os casos não são iguais.[^1]
 
 Neste post, o objetivo é simples:
 
@@ -44,7 +52,7 @@ No caso da **Lovable**, o debate público foi sobre **exposição em projetos p�
 
 ## 1) Vercel: cadeia de ataque por terceiro + OAuth
 
-Pelo boletim oficial, o ataque passou por uma ferramenta terceira comprometida e acabou escalando para acesso a ambiente corporativo, com exposição de variáveis não marcadas como sensíveis.
+Pelo boletim oficial, o ataque passou por uma ferramenta terceira comprometida e acabou escalando para acesso a ambiente corporativo, com exposição de variáveis não marcadas como sensíveis.[^2]
 
 Ponto crítico aqui: segredo "não sensível" em ambiente real tende a virar segredo explorável.
 
@@ -54,9 +62,9 @@ No caso Lovable, o tema central não foi apenas "invasão clássica", mas també
 
 - expectativa de privacidade versus configuração pública;
 - controle de autorização no backend;
-- regressão de comportamento de permissão.
+- regressão de comportamento de permissão.[^3]
 
-Ponto crítico: quando as regras de visibilidade não são inequívocas para usuário e sistema, o risco cresce muito rápido.
+Ponto crítico: quando as regras de visibilidade não são inequívocas para usuário e sistema, o risco cresce muito rápido.[^4]
 
 ## Clarificação objetiva (sem sensacionalismo)
 
@@ -101,15 +109,11 @@ Ponto crítico: quando as regras de visibilidade não são inequívocas para usu
 
 A leitura correta não é "duas empresas hackeadas do mesmo jeito".
 
-A leitura correta é: **dois tipos de falha diferentes que convergem na mesma prioridade**: identidade, autorização e governança de segredos precisam estar no centro da arquitetura.
+A leitura correta é: <mark>**dois tipos de falha diferentes que convergem na mesma prioridade**</mark>: identidade, autorização e governança de segredos precisam estar no centro da arquitetura.
 
-Se o seu time ainda está discutindo segurança só depois do deploy, esse é o momento de virar a chave.  
+Se o seu time ainda está discutindo segurança só depois do deploy, esse é o momento de virar a chave.
 
----
-
-## Fontes
-
-- Vercel Security Bulletin: [https://vercel.com/kb/bulletin/vercel-april-2026-security-incident](https://vercel.com/kb/bulletin/vercel-april-2026-security-incident)
-- TechCrunch (contexto adicional): [https://techcrunch.com/2026/04/20/app-host-vercel-confirms-security-incident-says-customer-data-was-stolen-via-breach-at-context-ai/](https://techcrunch.com/2026/04/20/app-host-vercel-confirms-security-incident-says-customer-data-was-stolen-via-breach-at-context-ai/)
-- The Register (cronologia do caso Lovable): [https://www.theregister.com/2026/04/20/lovable\_denies\_data\_leak/](https://www.theregister.com/2026/04/20/lovable_denies_data_leak/)
-- Lovable FAQ (configuração de visibilidade): [https://lovable.dev/faq/projects/settings](https://lovable.dev/faq/projects/settings)
+[^1]: TechCrunch, 20 abr 2026: [techcrunch.com/2026/04/20/app-host-vercel-confirms-security-incident](https://techcrunch.com/2026/04/20/app-host-vercel-confirms-security-incident-says-customer-data-was-stolen-via-breach-at-context-ai/)
+[^2]: Vercel Security Bulletin: [vercel.com/kb/bulletin/vercel-april-2026-security-incident](https://vercel.com/kb/bulletin/vercel-april-2026-security-incident)
+[^3]: The Register, cronologia do caso Lovable: [theregister.com/2026/04/20/lovable_denies_data_leak](https://www.theregister.com/2026/04/20/lovable_denies_data_leak/)
+[^4]: Lovable FAQ, configuração de visibilidade: [lovable.dev/faq/projects/settings](https://lovable.dev/faq/projects/settings)

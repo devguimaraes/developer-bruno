@@ -43,7 +43,11 @@ export default defineConfig({
   devToolbar: { enabled: process.env.E2E !== '1' },
   markdown: {
     // O pipeline remark/rehype mantém o plugin dos posts (no Astro 7 o padrão é o Sätteri).
-    processor: unified({ rehypePlugins: [rehypePostContent] }),
+    // Notas de rodapé do GFM viram a lista "// fontes" do post (#142). Os posts são só em português.
+    processor: unified({
+      rehypePlugins: [rehypePostContent],
+      remarkRehype: { footnoteLabel: 'Fontes', footnoteBackLabel: 'Voltar ao texto' },
+    }),
   },
   build: {
     format: 'directory' // Cria as rotas com pastinha no final pra evitar index.html direto nas urls

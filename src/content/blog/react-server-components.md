@@ -4,6 +4,7 @@ date: "2025-11-20"
 readTime: "5 min"
 tags: ["React", "Server Components", "Performance", "Next.js"]
 excerpt: "Descubra como React Server Components estão revolucionando a forma como construímos aplicações web modernas."
+coverWord: "RSC"
 ---
 
 # React Server Components: O Futuro do React 🚀
