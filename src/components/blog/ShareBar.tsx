@@ -45,6 +45,12 @@ function useCopy(value: string): [CopyStatus, () => void] {
   }, [status]);
 
   const copy = useCallback(() => {
+    // Sem a API (contexto inseguro, navegador antigo) a chamada lançaria TypeError fora do .then.
+    if (!navigator.clipboard) {
+      console.error("Failed to copy text: Clipboard API unavailable");
+      setStatus("error");
+      return;
+    }
     // writeText roda na hora, dentro do gesto do clique: sem fetch nem await antes.
     navigator.clipboard.writeText(value).then(
       () => setStatus("copied"),

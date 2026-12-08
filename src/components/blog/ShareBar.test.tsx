@@ -66,6 +66,15 @@ describe("ShareBar", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Não deu para copiar");
   });
 
+  it("shows a visible error when the Clipboard API is unavailable", async () => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+    render(<ShareBar {...props} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Copiar link" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Não deu para copiar");
+  });
+
   it("opens the AI menu with the Claude and ChatGPT links", async () => {
     render(<ShareBar {...props} />);
     const toggle = screen.getByRole("button", { name: /Usar com IA/ });
