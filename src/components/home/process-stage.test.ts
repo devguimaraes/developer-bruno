@@ -11,6 +11,8 @@ import {
   PROCESS_DISC,
   PROCESS_TOTAL,
   PROCESS_BEATS,
+  PROCESS_SCENE_OUT_FOR,
+  PROCESS_SCENES,
   processSnapPoints,
 } from "./process-stage";
 
@@ -53,6 +55,37 @@ describe("calcProcessChapterStep", () => {
   });
 });
 
+describe("PROCESS_SCENES", () => {
+  it("tem uma cena por etapa e as batidas saem dela", () => {
+    expect(PROCESS_SCENES).toHaveLength(calcProcessStage(1) + 1);
+    expect(PROCESS_BEATS).toEqual(PROCESS_SCENES.map(s => s.beat));
+  });
+
+  it("cada batida cai depois da entrada da cena e antes da saída", () => {
+    for (const s of PROCESS_SCENES) {
+      expect(s.in + s.inFor).toBeLessThanOrEqual(s.beat);
+      if (s.out !== undefined) expect(s.beat).toBeLessThan(s.out);
+    }
+  });
+
+  it("a próxima cena entra enquanto a anterior sai, e só a última fica no palco", () => {
+    for (const [i, s] of PROCESS_SCENES.entries()) {
+      const next = PROCESS_SCENES[i + 1];
+      if (!next) {
+        expect(s.out).toBeUndefined();
+        continue;
+      }
+      expect(s.out).toBeDefined();
+      expect(s.out).toBeLessThan(next.in);
+      expect(s.out).toBeGreaterThan(next.in - PROCESS_SCENE_OUT_FOR);
+    }
+  });
+
+  it("a última cena está completa antes da passagem para o azul", () => {
+    expect(PROCESS_BEATS.at(-1)).toBeLessThan(PROCESS_DISC.at);
+  });
+});
+
 describe("calcProcessScrollTop", () => {
   it("leva cada estação a um ponto que cai dentro da etapa dela", () => {
     const top = 1000;
@@ -61,6 +94,13 @@ describe("calcProcessScrollTop", () => {
       const y = calcProcessScrollTop(i, top, len);
       expect(calcProcessStage((y - top) / len)).toBe(i);
     }
+  });
+
+  it("prende o índice entre a primeira e a última cena", () => {
+    const last = PROCESS_SCENES.length - 1;
+    expect(calcProcessScrollTop(-2, 0, 5000)).toBe(calcProcessScrollTop(0, 0, 5000));
+    expect(calcProcessScrollTop(99, 0, 5000)).toBe(calcProcessScrollTop(last, 0, 5000));
+    expect(calcProcessStage(calcProcessScrollTop(99, 0, 1))).toBe(last);
   });
 
   it("a entrega para antes da passagem para o azul, em t = 4,4", () => {
