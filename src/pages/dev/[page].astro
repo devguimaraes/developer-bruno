@@ -15,7 +15,11 @@ import SignatureSizePrototype from "@/components/dev/SignatureSizePrototype";
 // Só existe no dev server: no build, getStaticPaths devolve vazio e a rota não é gerada.
 export function getStaticPaths() {
   return import.meta.env.DEV
-    ? [{ params: { page: "giro" } }, { params: { page: "assinatura" } }, { params: { page: "midia" } }]
+    ? [
+        { params: { page: "giro" } },
+        { params: { page: "assinatura" } },
+        { params: { page: "midia" } },
+      ]
     : [];
 }
 

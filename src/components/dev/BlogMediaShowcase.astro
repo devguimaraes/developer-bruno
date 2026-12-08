@@ -5,7 +5,12 @@ import "@/styles/giro-blog-media.css";
 
 // Estados da capa e da mídia do blog (#142) para conferir no navegador e no e2e de movimento reduzido.
 const word = { tags: ["Arquitetura"] };
-const gif = { type: "gif" as const, src: LOOP_MP4, poster: LOOP_POSTER, alt: "Ponto lima cruzando o azul" };
+const gif = {
+  type: "gif" as const,
+  src: LOOP_MP4,
+  poster: LOOP_POSTER,
+  alt: "Ponto lima cruzando o azul",
+};
 const video = {
   type: "video" as const,
   src: LOOP_MP4,

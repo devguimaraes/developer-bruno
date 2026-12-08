@@ -2085,7 +2085,11 @@
   width: 260px;
   height: 168px;
   border-radius: 18px;
-  background: radial-gradient(ellipse at center, rgba(43, 46, 255, 0.32) 0%, rgba(11, 12, 31, 0) 72%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(43, 46, 255, 0.32) 0%,
+    rgba(11, 12, 31, 0) 72%
+  );
   transform: translateZ(2px);
   animation: pc-dl-shadow 5.6s ease-in-out infinite;
 }
@@ -2822,25 +2826,6 @@
 
 /* ---------- Capítulos da home em camadas (issue #114) ---------- */
 
-.home-chapter {
-  position: relative;
-  box-sizing: border-box;
-  overflow-x: clip;
-}
-
-/* Sem data-scenes="on", os capítulos fluem normalmente como leitura sequencial. */
-[data-scenes="on"] .home-chapter {
-  height: calc(100svh * var(--ch-screens, 1));
-}
-
-[data-scenes="on"] .home-chapter__stage {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  overflow-x: clip;
-  box-sizing: border-box;
-}
-
 /* Passagem: disco na cor do capítulo seguinte, aberto pela rolagem. Só existe com as cenas. */
 .hs-disc {
   display: none;
@@ -2986,19 +2971,6 @@
   width: 0;
   height: 0;
   pointer-events: none;
-}
-
-.home-section__stop {
-  position: absolute;
-  top: 180px;
-  right: 64px;
-}
-
-@media (max-width: 768px) {
-  .home-section__stop {
-    top: 100px;
-    right: 24px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
