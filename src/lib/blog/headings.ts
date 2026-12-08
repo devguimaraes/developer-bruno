@@ -90,11 +90,51 @@ function wrapTables(node: HastNode) {
   }
 }
 
-/** Headings com id e tabelas que rolam dentro da coluna. */
+// Este arquivo é carregado pelo astro.config.mjs, sem o alias @/: o rótulo não vem do i18n.
+// Os posts são só em português, então o rótulo da âncora acompanha o idioma do texto.
+const ANCHOR_LABEL = "Link para esta seção";
+
+function isFootnotes(node: HastNode): boolean {
+  return node.type === "element" && node.properties?.dataFootnotes !== undefined;
+}
+
+/**
+ * Cada h2 do texto ganha um "#" que leva à própria seção. A âncora fica ao lado do h2, num
+ * invólucro, e não dentro dele: assim o nome acessível e o texto do heading (que o índice lê)
+ * não levam o "#" junto. O h2 "Fontes" das notas do GFM fica de fora.
+ */
+function addHeadingAnchors(node: HastNode) {
+  const children = node.children;
+  if (!children || isFootnotes(node)) return;
+  for (let index = 0; index < children.length; index += 1) {
+    const child = children[index];
+    if (!child) continue;
+    addHeadingAnchors(child);
+    const id = child.properties?.id;
+    if (child.type !== "element" || child.tagName !== "h2" || typeof id !== "string") continue;
+    children[index] = {
+      type: "element",
+      tagName: "div",
+      properties: { className: ["post-heading"] },
+      children: [
+        child,
+        {
+          type: "element",
+          tagName: "a",
+          properties: { className: ["post-anchor"], href: `#${id}`, ariaLabel: ANCHOR_LABEL },
+          children: [{ type: "text", value: "#" }],
+        },
+      ],
+    };
+  }
+}
+
+/** Headings com id e âncora, e tabelas que rolam dentro da coluna. */
 export function rehypePostContent() {
   const headings = rehypeHeadingIds();
   return (tree: HastNode) => {
     headings(tree);
+    addHeadingAnchors(tree);
     wrapTables(tree);
   };
 }

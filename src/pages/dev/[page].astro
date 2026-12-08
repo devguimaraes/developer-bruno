@@ -7,6 +7,7 @@ import FieldsShowcase from "@/components/dev/FieldsShowcase.astro";
 import ContentShowcase from "@/components/dev/ContentShowcase.astro";
 import NavShowcase from "@/components/dev/NavShowcase.astro";
 import ProcessShowcase from "@/components/dev/ProcessShowcase.astro";
+import BlogMediaShowcase from "@/components/dev/BlogMediaShowcase.astro";
 import SignatureSizePrototype from "@/components/dev/SignatureSizePrototype";
 
 // Página interna para conferir a fundação da Giro contra o canvas ("Fase 4 · componentes").
@@ -14,7 +15,11 @@ import SignatureSizePrototype from "@/components/dev/SignatureSizePrototype";
 // Só existe no dev server: no build, getStaticPaths devolve vazio e a rota não é gerada.
 export function getStaticPaths() {
   return import.meta.env.DEV
-    ? [{ params: { page: "giro" } }, { params: { page: "assinatura" } }]
+    ? [
+        { params: { page: "giro" } },
+        { params: { page: "assinatura" } },
+        { params: { page: "midia" } },
+      ]
     : [];
 }
 
@@ -43,7 +48,8 @@ const surfaces = [
         <SignatureSizePrototype client:load initialVariant={variant} />
       )
     }
-    {page === "assinatura" ? null : (
+    {page === "midia" && <BlogMediaShowcase />}
+    {page === "assinatura" || page === "midia" ? null : (
       <>
     {
       surfaces.map((surface) => (

@@ -39,17 +39,25 @@ const surfaces = [
   <section class="g-papel mb-8 p-6">
     <p class="rotulo text-s-muted">// ilha de rolagem · sem menu e com menu</p>
     <div class="nav-frame relative mt-4 h-[120px]">
-      <ScrollIslandView client:load progress={62} label="// processo" direction={1} visible={true} />
+      <ScrollIslandView
+        client:load
+        progress={62}
+        label="// processo"
+        sectionIcon="services"
+        direction={1}
+        visible={true}
+      />
     </div>
     <div class="nav-frame relative mt-4 h-[300px]">
       <ScrollIslandView
         client:load
         progress={100}
         label="// contato"
+        sectionIcon="contact"
         direction={0}
         visible={true}
         menuOpen={true}
-        activeId="processo"
+        activeId="contato"
       />
     </div>
   </section>
@@ -67,7 +75,7 @@ const surfaces = [
     </div>
     <p class="rotulo text-s-muted mt-4">// fora da home: o Giro ocupa o lugar do ícone</p>
     <div class="nav-frame g-papel relative mt-4 h-[110px] max-w-[390px] overflow-hidden rounded-g-md">
-      <DockView client:load activeIndex={4} tone="dark" progress={100} />
+      <DockView client:load activeIndex={3} tone="dark" progress={100} />
     </div>
   </section>
 

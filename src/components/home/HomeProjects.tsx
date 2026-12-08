@@ -1,12 +1,16 @@
 import { ArrowRight } from "lucide-react";
-import { type CSSProperties, useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
+import { FlickeringGrid } from "@/components/about/FlickeringGrid";
 import { StackLogo } from "@/components/giro/ToolLogo";
+import { type CoverStep, coverMode, nextCoverStep } from "@/components/projects/covers/cover-frame";
+import { ProjectCover } from "@/components/projects/covers/ProjectCover";
 import { homeCases, outcomeSites } from "@/data/projects";
 import { useLocale } from "@/hooks/useLocale";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { t } from "@/lib/i18n";
 import { splitOutcome } from "./copy";
 import {
+  calcProjectActive,
   calcProjectBeatTime,
   PROJECT_ENTER,
   projectHost,
@@ -29,11 +33,12 @@ export function HomeProjects() {
   const locale = useLocale();
   const reducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
+  // Onde a cena está, para a capa da janela ativa tocar o gesto. Nulo enquanto a cena não monta.
+  const [coverStep, setCoverStep] = useState<CoverStep | null>(null);
 
   const buildScene = useCallback<SceneBuilder>(({ gsap, scene, setVars }) => {
     const sec = sectionRef.current;
     if (!sec) return;
-    const isMobile = window.matchMedia("(max-width: 768px)").matches;
     const q = (s: string) => sec.querySelector<HTMLElement>(s);
     const wins = [...sec.querySelectorAll<HTMLElement>(".pj")];
     const world = q(".pj-world");
@@ -71,13 +76,19 @@ export function HomeProjects() {
     const beats = gsap.timeline({ paused: true, defaults: { ease: "none" } });
     const player = createBeatPlayer(beats);
     let beatTime = 0;
-    // O título abrindo, a paralaxe das capas e a Passagem da saída seguem a rolagem.
+    // A capa só muda quando a janela ativa muda. "seen" não volta: o gesto toca uma vez.
+    const reportCover = (time: number) => {
+      const active = calcProjectActive(time, wins.length);
+      setCoverStep(prev => nextCoverStep(prev, active, wins.length));
+    };
+    // O título abrindo e a Passagem da saída seguem a rolagem.
     const tl = scene(sec, {
       onUpdate: (self: { progress: number }) => {
         const next = calcProjectBeatTime(self.progress, wins.length);
         if (next !== beatTime) {
           beatTime = next;
           player.playTo(next);
+          reportCover(next);
         }
       },
     });
@@ -85,7 +96,6 @@ export function HomeProjects() {
 
     wins.forEach((win, i) => {
       const cover = win.querySelector(".pj-cover");
-      const img = win.querySelector(".pj-cover img");
       const at = t0 + i * step;
       beats.to(win, { y: 0, duration: PROJECT_ENTER, ease: "back.out(0.9)" }, at);
       if (cover) {
@@ -96,9 +106,6 @@ export function HomeProjects() {
           at + 0.05
         );
       }
-      // Em px e menor que a sobra da capa (12px em cima e embaixo): a borda nunca aparece.
-      // No celular a capa tem a proporção da imagem e a mostra inteira: sem sobra, sem paralaxe.
-      if (img && !isMobile) tl.fromTo(img, { y: 10 }, { y: -10, duration: step * 1.6 }, at);
       for (let j = 0; j < i; j += 1) {
         const n = i - j;
         beats.to(
@@ -151,6 +158,7 @@ export function HomeProjects() {
       wins.length
     );
     player.jumpTo(beatTime);
+    reportCover(beatTime);
     return () => player.kill();
   }, []);
 
@@ -164,6 +172,9 @@ export function HomeProjects() {
   return (
     <section className="pj-ch g-papel" id="projetos" aria-labelledby="pj-title" ref={sectionRef}>
       <div className="pj-stage">
+        <FlickeringGrid className="pj-grid pj-grid--top" />
+        <FlickeringGrid className="pj-grid pj-grid--bottom" />
+
         <div className="pj-head">
           <h2 className="pj-big" id="pj-title">
             <span className="pj-big__in">
@@ -197,7 +208,15 @@ export function HomeProjects() {
                     aria-hidden="true"
                   />
                 </span>
-                <span className="pj-url">{projectHost(project.live)}</span>
+                <a
+                  className="pj-url"
+                  href={project.live}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${projectHost(project.live)}, ${t(locale, "projects.visit_site")}`}
+                >
+                  <span className="pj-url__host">{projectHost(project.live)}</span>
+                </a>
                 <span className="pj-live">
                   <i aria-hidden="true" />
                   {t(locale, "case.page.facts.live")}
@@ -225,22 +244,11 @@ export function HomeProjects() {
                     <ArrowRight className="g-icon g-button__arrow" aria-hidden="true" />
                   </a>
                 </div>
-                <figure
-                  className="pj-cover"
-                  style={
-                    {
-                      "--pj-ratio": `${project.imageSize.width} / ${project.imageSize.height}`,
-                    } as CSSProperties
-                  }
-                >
-                  <img
-                    src={project.image}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    style={
-                      project.coverPosition ? { objectPosition: project.coverPosition } : undefined
-                    }
+                <figure className="pj-cover">
+                  <ProjectCover
+                    slug={project.slug}
+                    locale={locale}
+                    mode={coverMode({ index: i, step: coverStep, reducedMotion })}
                   />
                 </figure>
               </div>

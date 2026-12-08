@@ -1,6 +1,6 @@
 ---
 title: "React 19 e Server Components: cortando JavaScript do cliente e ganhando pontos no Core Web Vitals"
-date: "10 ABR 2026"
+date: "2026-04-10"
 readTime: "8 min"
 tags: ["React", "Server Components", "Performance", "Core Web Vitals"]
 excerpt: "Entenda como o React 19 e os Server Components reduzem o JavaScript enviado ao cliente e melhoram métricas reais de performance como LCP, TTI e CLS."

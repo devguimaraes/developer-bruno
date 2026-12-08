@@ -1,6 +1,6 @@
 ---
 title: "Engenharia de interface: padrões de arquitetura para front-ends modernos em 2026"
-date: "01 ABR 2026"
+date: "2026-04-01"
 readTime: "9 min"
 tags: ["Arquitetura", "Front-end", "Design System", "Testes", "Observabilidade"]
 excerpt: "Front-end e engenharia de software. Conheça padrões de arquitetura, camadas, design systems e observabilidade que elevam a qualidade de projetos front-end."

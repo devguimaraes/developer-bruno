@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { homeCases } from "@/data/projects";
 import { setLocale } from "@/lib/i18n";
 import { HomeProjects } from "./HomeProjects";
+import { projectHost } from "./project-stage";
 
 afterEach(() => {
   setLocale("pt");
@@ -36,6 +37,18 @@ describe("HomeProjects", () => {
     expect(within(entre).getByText("01/05")).toBeInTheDocument();
   });
 
+  it("faz do endereço um link para o site no ar, em nova aba, com nome que diz o destino", () => {
+    render(<HomeProjects />);
+    homeCases.forEach((project, i) => {
+      const win = screen.getAllByRole("article")[i];
+      const link = within(win).getByRole("link", { name: /Abrir o site em nova aba/ });
+      expect(link).toHaveAttribute("href", project.live);
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", expect.stringContaining("noopener"));
+      expect(link).toHaveTextContent(projectHost(project.live));
+    });
+  });
+
   it("alterna as superfícies das janelas como na prancha", () => {
     render(<HomeProjects />);
     const surfaces = screen
@@ -62,7 +75,9 @@ describe("HomeProjects", () => {
 
     const external = screen
       .getAllByRole("link")
-      .filter(link => link.getAttribute("target") === "_blank");
+      .filter(
+        link => link.getAttribute("target") === "_blank" && link.classList.contains("pj-stat")
+      );
     expect(external.map(link => link.getAttribute("href"))).toEqual([
       "https://www.agenciamultibr.com/",
       "https://atlasmarinesolutions.com/",
@@ -83,6 +98,16 @@ describe("HomeProjects", () => {
       n.getAttribute("data-stop")
     );
     expect(stops).toEqual(["pj-dot", "pj0", "pj1", "pj2", "pj3", "pj4", "pj-out", "pj-exit"]);
+  });
+
+  it("renderiza as duas faixas decorativas da grade piscante no topo e na base do palco", () => {
+    const { container } = render(<HomeProjects />);
+    const top = container.querySelector(".pj-grid--top");
+    const bottom = container.querySelector(".pj-grid--bottom");
+    expect(top).toHaveAttribute("aria-hidden", "true");
+    expect(bottom).toHaveAttribute("aria-hidden", "true");
+    expect(top?.querySelector("canvas")).not.toBeNull();
+    expect(bottom?.querySelector("canvas")).not.toBeNull();
   });
 
   it("troca título, textos e chamada quando o idioma é inglês", () => {

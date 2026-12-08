@@ -35,13 +35,12 @@ describe("HomeEnd", () => {
     expect(document.getElementById("fn-title")).toBeInTheDocument();
   });
 
-  it("lista as oito camadas em ordem de leitura, com links para as âncoras dos capítulos", () => {
+  it("lista as sete camadas em ordem de leitura, com links para as âncoras dos capítulos", () => {
     render(<HomeEnd />);
     const nav = screen.getByRole("navigation", { name: "Camadas da página" });
     const links = within(nav).getAllByRole("link");
     expect(links.map(a => a.textContent)).toEqual([
       "// início",
-      "// estados",
       "// serviços",
       "// projetos",
       "// processo",
@@ -51,7 +50,6 @@ describe("HomeEnd", () => {
     ]);
     expect(links.map(a => a.getAttribute("href"))).toEqual([
       "#hero",
-      "#hero",
       "#servicos",
       "#projetos",
       "#processo",
@@ -60,13 +58,13 @@ describe("HomeEnd", () => {
       "#contato",
     ]);
     const stops = [...nav.querySelectorAll("[data-stop]")].map(n => n.getAttribute("data-stop"));
-    expect(stops).toEqual(["fn0", "fn1", "fn2", "fn3", "fn4", "fn5", "fn6", "fn7"]);
+    expect(stops).toEqual(["fn0", "fn1", "fn2", "fn3", "fn4", "fn5", "fn6"]);
   });
 
   it("indexa as placas pelo data-i: no DOM a de baixo vem primeiro", () => {
     const { container } = render(<HomeEnd />);
     const order = [...container.querySelectorAll<HTMLElement>(".fn-pl")].map(p => p.dataset.i);
-    expect(order).toEqual(["7", "6", "5", "4", "3", "2", "1", "0"]);
+    expect(order).toEqual(["6", "5", "4", "3", "2", "1", "0"]);
     const first = container.querySelector<HTMLElement>('.fn-pl[data-i="0"]');
     expect(first?.dataset.to).toBe("hero");
     expect(first?.textContent).toContain("Interfaces com vida.");
@@ -92,8 +90,8 @@ describe("HomeEnd", () => {
     document.body.append(target);
     const { container } = render(<HomeEnd />);
 
-    const plate = container.querySelector<HTMLElement>('.fn-pl[data-i="6"]');
-    if (!plate) throw new Error("placa 6 ausente");
+    const plate = container.querySelector<HTMLElement>('.fn-pl[data-i="5"]');
+    if (!plate) throw new Error("placa 5 ausente");
     fireEvent.click(plate);
     expect(scrollTo).toHaveBeenCalledWith({ top: 900, behavior: "smooth" });
   });
@@ -110,8 +108,8 @@ describe("HomeEnd", () => {
     const link = screen.getByRole("link", { name: "// serviços" });
 
     fireEvent.pointerEnter(link);
-    expect(getStorySignals().endHover).toBe(2);
-    const plate = container.querySelector<HTMLElement>('.fn-pl[data-i="2"]');
+    expect(getStorySignals().endHover).toBe(1);
+    const plate = container.querySelector<HTMLElement>('.fn-pl[data-i="1"]');
     expect(plate).toHaveClass("is-on");
     expect(plate).toHaveAttribute("data-lift", "30");
 
@@ -120,18 +118,18 @@ describe("HomeEnd", () => {
     expect(plate).not.toHaveClass("is-on");
 
     fireEvent.focus(link);
-    expect(getStorySignals().endHover).toBe(2);
+    expect(getStorySignals().endHover).toBe(1);
     unmount();
     expect(getStorySignals().endHover).toBe(-1);
   });
 
   it("hover numa placa também acende o rótulo dela", () => {
     const { container } = render(<HomeEnd />);
-    const plate = container.querySelector<HTMLElement>('.fn-pl[data-i="5"]');
-    if (!plate) throw new Error("placa 5 ausente");
+    const plate = container.querySelector<HTMLElement>('.fn-pl[data-i="4"]');
+    if (!plate) throw new Error("placa 4 ausente");
     fireEvent.pointerEnter(plate);
     expect(screen.getByRole("link", { name: "// sobre" })).toHaveClass("is-on");
-    expect(getStorySignals().endHover).toBe(5);
+    expect(getStorySignals().endHover).toBe(4);
   });
 
   it("traz assinatura, LinkedIn, GitHub e a linha legal no rodapé da cena", () => {

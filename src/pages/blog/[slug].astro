@@ -5,11 +5,13 @@ import Layout from "@/layouts/Layout.astro";
 import { convertBrazilianDate, generateSlug, toISODate } from "@/lib/blog";
 import { t } from "@/lib/i18n";
 import type { BlogPost } from "@/types/blog";
+import "@/styles/giro-blog-media.css";
 import "@/styles/giro-post.css";
+import "@/styles/giro-share.css";
 
 export async function getStaticPaths() {
   const entries = await getCollection("blog");
-  const sortedEntries = [...entries].sort(
+  const sortedEntries = entries.toSorted(
     (a, b) =>
       convertBrazilianDate(b.data.date).getTime() - convertBrazilianDate(a.data.date).getTime()
   );
@@ -33,6 +35,8 @@ export async function getStaticPaths() {
     excerpt: entry.data.excerpt,
     content: entry.body || "",
     image: entry.data.image,
+    summary: entry.data.summary,
+    coverWord: entry.data.coverWord,
     featured: entry.data.featured,
   });
 
@@ -47,11 +51,21 @@ export async function getStaticPaths() {
 }
 
 const { post, following, Content } = Astro.props;
+// Rede social não lê SVG nem vídeo. A versão rasterizada (`ogImage`, 1200 × 630) sai com medidas e
+// alt; uma capa PNG ou JPG sem ela vai como está, sem medidas, porque o tamanho é desconhecido.
+const cover = post.image;
+const ogCover = cover?.ogImage
+  ? { src: cover.ogImage, alt: cover.alt || post.title }
+  : cover?.type === "image" && !cover.src.endsWith(".svg")
+    ? { src: cover.src, alt: undefined }
+    : null;
 ---
 
 <Layout
   title={t("pt", "meta.post_title", { title: post.title })}
   description={post.excerpt}
+  image={ogCover?.src}
+  imageAlt={ogCover?.alt}
   ogType="article"
   articlePublishedTime={toISODate(post.date)}
 >

@@ -77,7 +77,8 @@
 .g-nav-link:hover {
   text-decoration-color: currentColor;
 }
-.g-nav-link[aria-current="true"] {
+.g-nav-link[aria-current="true"],
+.g-nav-link[aria-current="page"] {
   text-decoration-color: var(--s-signal);
 }
 
@@ -166,6 +167,37 @@
   white-space: nowrap;
   font: var(--text-rotulo);
 }
+/* Indicador visual da seção atual (não clicável): acompanha o rótulo na cor de sinal. */
+.g-island__badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--s-signal);
+  pointer-events: none;
+  transition: color 260ms linear;
+}
+.g-island__badge-ico {
+  display: grid;
+  place-items: center;
+  animation: g-island-badge-in 200ms var(--ease-resolve) both;
+}
+.g-island__badge-ico svg {
+  display: block;
+  overflow: visible;
+}
+@keyframes g-island-badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
 
 /* ---------- Menu (island panel and mobile sheet) ---------- */
 
@@ -239,7 +271,7 @@
 /* Altura e inset do trilho. O pé da hero (giro-hero) usa os mesmos tokens para ficar 12 px
    acima dele, inclusive quando o home indicator levanta o trilho. */
 :root {
-  --dock-h: 58px;
+  --dock-h: 64px;
   --dock-inset: max(12px, env(safe-area-inset-bottom));
 }
 
@@ -251,8 +283,8 @@
   visibility: hidden;
   pointer-events: none;
 }
-/* Pílula compacta e centrada, sem desfoque nem vidro. A superfície inverte com a página:
-   tinta sobre as de papel, papel nas outras (data-tone vem de dock-map). */
+/* Pílula de app centrada com 4 abas rotuladas e o Giro central tocável. A superfície inverte
+   com a página: tinta sobre as de papel, papel nas outras (data-tone vem de dock-map). */
 .g-dock {
   position: fixed;
   z-index: 40;
@@ -262,17 +294,25 @@
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  width: min(calc(100% - 24px), 296px);
+  width: min(calc(100% - 24px), 360px);
   height: var(--dock-h);
   margin-inline: auto;
-  padding: 0 8px;
-  border-radius: 29px;
-  color: var(--dock-fg);
-  transition: color 260ms linear;
+  padding: 0 6px;
+  border-radius: 32px;
+  color: var(--dock-muted);
+  transition:
+    color 260ms linear,
+    opacity 220ms var(--ease-resolve),
+    transform 260ms var(--ease-resolve);
   --dock-cut: radial-gradient(circle at 50% 50%, transparent 34px, #000 34.5px);
 }
+.g-dock[data-hidden="true"] {
+  opacity: 0;
+  transform: translateY(calc(var(--dock-h) + var(--dock-inset) + 24px));
+  pointer-events: none;
+}
 /* A superfície do trilho é uma camada própria, recortada em círculo no meio (--dock-cut): o Giro
-   mora nesse vão, separado do menu, e a página aparece em volta dele. */
+   mora nesse vão, separado das abas, e a página aparece em volta dele. */
 .g-dock::before {
   content: "";
   position: absolute;
@@ -297,70 +337,99 @@
 .g-dock[data-tone="light"] {
   --dock-bg: var(--papel);
   --dock-fg: var(--tinta);
+  --dock-muted: var(--grafite);
   --dock-arc: var(--azul-sinal);
-  --dock-track: rgba(11, 12, 31, 0.2);
+  --dock-ring-border: rgba(11, 12, 31, 0.1);
 }
 .g-dock[data-tone="dark"] {
   --dock-bg: var(--tinta);
   --dock-fg: var(--papel);
+  --dock-muted: var(--nevoa-tinta);
   --dock-arc: var(--lima);
-  --dock-track: rgba(246, 245, 240, 0.26);
+  --dock-ring-border: rgba(246, 245, 240, 0.12);
 }
-.g-dock__rail {
-  position: absolute;
-  top: 50%;
-  right: 28px;
-  left: 28px;
-  margin-top: -1px;
-  border-top: 2px dotted var(--dock-track);
-  -webkit-mask: var(--dock-cut);
-  mask: var(--dock-cut);
-}
-/* O arco fica fixo no meio do trilho, então o lugar existe antes de qualquer script
-   (o loader mede o voo em cima dele). */
+/* Botão central do Giro: fica fixo no meio do trilho (o loader e o HomeGiro medem o voo em cima
+   dele) e abre o bottom sheet mobile com Scripts, Contato, copiar e-mail e idioma. */
 .g-dock__ring {
   position: absolute;
   z-index: 3;
-  top: 2px;
+  top: 4px;
   left: 50%;
-  width: 54px;
-  height: 54px;
-  margin-left: -27px;
-  /* O fundo fica só dentro do Giro, na cor do trilho; o vão em volta dele segue transparente. */
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-left: -28px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   background: var(--dock-bg);
+  box-shadow:
+    0 10px 22px -8px rgba(11, 12, 31, 0.55),
+    0 0 0 1px var(--dock-ring-border);
   color: var(--dock-arc);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   transition:
     background-color 260ms linear,
-    color 260ms linear;
-  pointer-events: none;
+    color 260ms linear,
+    transform 160ms var(--ease-hop);
   will-change: transform;
 }
+.g-dock__ring:active {
+  transform: scale(0.92);
+}
+.g-dock[data-open="true"] .g-dock__ring {
+  transform: scale(1.04);
+}
 .g-dock__giro {
-  display: block;
-  width: 54px;
-  height: 54px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
 }
 .g-dock .g-giro {
   --g-ink: var(--dock-arc);
   --g-stroke: 9px;
   display: block;
 }
-/* Com o HomeGiro em cena o trilho mostra só o arco. */
+.g-dock__hub-pill {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--dock-arc);
+  color: var(--dock-bg);
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
+  transition:
+    background-color 260ms linear,
+    color 260ms linear;
+}
+/* Com o HomeGiro em cena o trilho mostra só o arco (o botão do menu segue tocável). */
 .g-dock[data-stage="true"] :is(.g-giro__lid, .g-giro__face, .g-giro__z) {
   visibility: hidden;
 }
-/* O lugar do Giro no trilho: só reserva o vão recortado. O Giro fica solto ali, com fundo apenas
-   dentro dele. */
+/* O lugar do Giro no trilho: reserva o vão recortado entre os dois pares de abas. */
 .g-dock__hub {
   flex: none;
-  width: 58px;
-  height: 58px;
-  margin: 0 6px;
+  width: 66px;
+  height: var(--dock-h);
 }
 .g-dock__tag {
   position: absolute;
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + 10px);
   left: 50%;
   padding: 6px 10px;
   border-radius: 999px;
@@ -395,23 +464,31 @@
   display: grid;
   flex: 1 1 0;
   place-items: center;
-  height: 58px;
+  height: var(--dock-h);
   border-radius: 24px;
   color: inherit;
   text-decoration: none;
-  transition: color 180ms linear;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
+  transition: color 180ms linear;
 }
 .g-dock__plate {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--dock-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  max-width: 66px;
+  height: 52px;
+  border-radius: 24px;
+  background: transparent;
   transition:
-    background-color 260ms linear,
-    transform 180ms var(--ease-hop);
+    background-color 220ms linear,
+    transform 120ms ease-out;
 }
 .g-dock__item:active .g-dock__plate {
   transform: scale(0.92);
@@ -424,16 +501,180 @@
   display: block;
   overflow: visible;
 }
-/* O ícone aceso ganha a cor de sinal e um halo suave na placa, mantendo o centro visual. */
+.g-dock__label {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+/* A aba ativa ganha a cor de sinal e um halo suave na placa. */
 .g-dock__item.is-on {
   color: var(--dock-arc);
 }
 .g-dock__item.is-on .g-dock__plate {
   background: color-mix(in srgb, var(--dock-arc) 14%, var(--dock-bg));
 }
+
+/* Bottom sheet aberto pelo Giro central no celular. */
+.g-dock-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: rgba(11, 12, 31, 0.45);
+  animation: g-dock-scrim-in 180ms var(--ease-resolve) both;
+}
+@keyframes g-dock-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.g-dock-sheet {
+  --s-fg: var(--papel);
+  --s-muted: var(--nevoa-tinta);
+  --s-raised: rgba(246, 245, 240, 0.06);
+  --s-focus: var(--lima);
+  --s-signal: var(--lima);
+  --s-accent: var(--lima);
+  --s-on-accent: var(--tinta);
+  --s-line-strong: rgba(246, 245, 240, 0.4);
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--dock-h) + var(--dock-inset) + 12px);
+  left: 0;
+  z-index: 41;
+  box-sizing: border-box;
+  width: min(calc(100% - 24px), 360px);
+  margin-inline: auto;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--tinta-2);
+  box-shadow:
+    0 0 0 1px rgba(246, 245, 240, 0.12),
+    0 20px 44px -10px rgba(11, 12, 31, 0.6);
+  color: var(--papel);
+  transform-origin: bottom center;
+  animation: g-dock-sheet-in 240ms var(--ease-hop) both;
+}
+@keyframes g-dock-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.g-dock-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  padding: 2px 12px 8px;
+  border-bottom: 1px solid rgba(246, 245, 240, 0.1);
+  color: var(--nevoa-tinta);
+  font: var(--text-micro);
+}
+.g-dock-sheet__progress {
+  color: var(--lima);
+  font-variant-numeric: tabular-nums;
+}
+.g-dock-sheet__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.g-dock-sheet__item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--papel);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  font-stretch: 110%;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms linear,
+    transform 120ms ease-out;
+}
+.g-dock-sheet__item:active {
+  transform: scale(0.98);
+}
+@media (hover: hover) and (pointer: fine) {
+  .g-dock-sheet__item:hover {
+    background: rgba(246, 245, 240, 0.07);
+  }
+}
+.g-dock-sheet__item[aria-current="page"],
+.g-dock-sheet__item[aria-current="true"],
+.g-dock-sheet__item[data-copied="true"] {
+  background: rgba(210, 255, 77, 0.12);
+  color: var(--lima);
+}
+.g-dock-sheet__item-main {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.g-dock-sheet__ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+.g-dock-sheet__ico svg {
+  display: block;
+}
+.g-dock-sheet__meta {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nevoa-tinta);
+  font: var(--text-micro);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.g-dock-sheet__divider {
+  height: 1px;
+  margin: 8px 12px;
+  background: rgba(246, 245, 240, 0.12);
+}
+.g-dock-sheet__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 4px 2px 12px;
+  color: var(--nevoa-tinta);
+  font: var(--text-rotulo);
+}
+
 @media (min-width: 768px) {
   .g-dock,
-  .g-dock__cover {
+  .g-dock__cover,
+  .g-dock-scrim,
+  .g-dock-sheet {
     display: none;
   }
 }
@@ -442,11 +683,13 @@
 
 .g-signature:focus-visible,
 .g-nav-link:focus-visible,
-.g-menu__item:focus-visible {
+.g-menu__item:focus-visible,
+.g-dock-sheet__item:focus-visible {
   outline: 2px solid var(--s-focus);
   outline-offset: 3px;
 }
-.g-dock__item:focus-visible {
+.g-dock__item:focus-visible,
+.g-dock__ring:focus-visible {
   outline: 2px solid var(--dock-arc);
   outline-offset: -4px;
 }
@@ -507,11 +750,32 @@
   .g-dock .g-giro__arc {
     transition: none;
   }
-  .g-dock,
+  .g-island__badge-ico {
+    animation: g-island-badge-fade 160ms linear both;
+  }
+  @keyframes g-island-badge-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .g-dock {
+    transition: opacity 160ms linear;
+  }
+  .g-dock[data-hidden="true"] {
+    transform: none;
+    visibility: hidden;
+  }
   .g-dock__item,
   .g-dock__plate,
-  .g-dock__ico {
+  .g-dock__ico,
+  .g-dock__ring {
     transition: none;
+  }
+  .g-dock-sheet {
+    animation: g-dock-scrim-in 160ms linear both;
   }
   .g-dock__tag {
     animation-name: g-dock-tag-still;

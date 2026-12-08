@@ -14,24 +14,16 @@ export interface EndLayer {
 }
 
 /**
- * As oito camadas da página em ordem de leitura: a primeira (início) fica em cima da pilha.
- * "estados" divide o palco com a hero (`HomeOpening`), então leva a `#hero`.
+ * As sete camadas da página em ordem de leitura: a primeira (início) fica em cima da pilha.
  */
 export const END_LAYERS: readonly EndLayer[] = [
   { id: "start", anchor: "hero", labelKey: "story.end.layer.start", stop: "fn0", surface: "azul" },
-  {
-    id: "states",
-    anchor: "hero",
-    labelKey: "story.end.layer.states",
-    stop: "fn1",
-    surface: "azul",
-  },
-  { id: "services", anchor: "servicos", labelKey: "services.label", stop: "fn2", surface: "papel" },
-  { id: "projects", anchor: "projetos", labelKey: "projects.label", stop: "fn3", surface: "papel" },
-  { id: "process", anchor: "processo", labelKey: "process.label", stop: "fn4", surface: "tinta" },
-  { id: "about", anchor: "sobre", labelKey: "about.label", stop: "fn5", surface: "azul" },
-  { id: "blog", anchor: "blog", labelKey: "blog.label", stop: "fn6", surface: "papel" },
-  { id: "contact", anchor: "contato", labelKey: "contact.label", stop: "fn7", surface: "azul" },
+  { id: "services", anchor: "servicos", labelKey: "services.label", stop: "fn1", surface: "papel" },
+  { id: "projects", anchor: "projetos", labelKey: "projects.label", stop: "fn2", surface: "papel" },
+  { id: "process", anchor: "processo", labelKey: "process.label", stop: "fn3", surface: "tinta" },
+  { id: "about", anchor: "sobre", labelKey: "about.label", stop: "fn4", surface: "azul" },
+  { id: "blog", anchor: "blog", labelKey: "blog.label", stop: "fn5", surface: "papel" },
+  { id: "contact", anchor: "contato", labelKey: "contact.label", stop: "fn6", surface: "azul" },
 ];
 
 /** Vão entre placas, em px: de 6 até este valor na abertura. */

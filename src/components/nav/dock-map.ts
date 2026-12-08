@@ -1,10 +1,10 @@
 import type { TranslationKey } from "@/lib/i18n";
-import { ABOUT_PATH, routeSectionId } from "./sections";
+import { ABOUT_PATH, BLOG_PATH, SCRIPTS_PATH, routeSectionId } from "./sections";
 
 export type DockTone = "light" | "dark";
 
 export interface DockItem {
-  id: "home" | "services" | "projects" | "about";
+  id: "home" | "about" | "projects" | "blog";
   href: string;
   labelKey: TranslationKey;
   /** id do capítulo na home: na própria home o toque salta para ele em vez de trocar de página. */
@@ -16,8 +16,8 @@ export interface DockItem {
 }
 
 /**
- * Os quatro ícones do trilho, na ordem em que aparecem: dois de cada lado do Giro. No celular,
- * Blog e Contato ficam nos rodapés e nos capítulos da home.
+ * Os quatro destinos principais do trilho mobile, dois de cada lado do Giro central (que abre
+ * o menu com Scripts, Contato, copiar e-mail e troca de idioma).
  */
 export const DOCK_ITEMS: readonly DockItem[] = [
   {
@@ -36,34 +36,36 @@ export const DOCK_ITEMS: readonly DockItem[] = [
     opensPage: true,
   },
   {
-    id: "services",
-    href: "/#servicos",
-    labelKey: "menu.services",
-    sectionId: "servicos",
-    cover: "papel",
-  },
-  {
     id: "projects",
     href: "/#projetos",
     labelKey: "tabs.projects",
     sectionId: "projetos",
     cover: "papel",
   },
+  {
+    id: "blog",
+    href: BLOG_PATH,
+    labelKey: "menu.blog",
+    sectionId: "blog",
+    cover: "papel",
+    opensPage: true,
+  },
 ];
 
 const HOME_ICON = 0;
 const ABOUT_ICON = 1;
-const SERVICES_ICON = 2;
-const PROJECTS_ICON = 3;
+const PROJECTS_ICON = 2;
+const BLOG_ICON = 3;
 
-// Blog, contato e fim não têm ícone no trilho: nesses capítulos nenhum fica aceso.
+// Serviços acompanha Início e Processo acompanha Projetos; Contato e Fim ficam fora das 4 abas
+// (Contato mora no sheet aberto pelo Giro central).
 const CHAPTER_ICON: Readonly<Record<string, number | null>> = {
   hero: HOME_ICON,
-  servicos: SERVICES_ICON,
+  servicos: HOME_ICON,
   projetos: PROJECTS_ICON,
   processo: PROJECTS_ICON,
   sobre: ABOUT_ICON,
-  blog: null,
+  blog: BLOG_ICON,
   contato: null,
   fim: null,
 };
@@ -79,6 +81,7 @@ export function chapterToDockIndex(chapterId: string): number | null {
 /** Ícone de uma rota fora da home, ou null se a rota não tem ícone próprio. */
 export function routeToDockIndex(pathname: string): number | null {
   if (pathname.startsWith("/projetos")) return PROJECTS_ICON;
+  if (pathname.startsWith(BLOG_PATH)) return BLOG_ICON;
   if (routeSectionId(pathname) === "sobre") return ABOUT_ICON;
   return null;
 }
@@ -89,10 +92,49 @@ export function dockIndexFor(pathname: string, chapterId: string | null): number
   return routeToDockIndex(pathname);
 }
 
-/** Tinta sobre as páginas de papel (serviços, projetos, blog, cases, sobre), papel sobre azul e tinta. */
+/** Tinta sobre as páginas de papel (serviços, projetos, blog, cases, sobre, scripts), papel sobre azul e tinta. */
 export function dockToneFor(pathname: string, chapterId: string | null): DockTone {
   if (pathname === "/") {
     return chapterId !== null && DARK_CHAPTERS.has(chapterId) ? "dark" : "light";
   }
-  return pathname.startsWith("/blog") || routeToDockIndex(pathname) !== null ? "dark" : "light";
+  return pathname.startsWith(BLOG_PATH) ||
+    pathname.startsWith(SCRIPTS_PATH) ||
+    routeToDockIndex(pathname) !== null
+    ? "dark"
+    : "light";
+}
+
+/** Limiares do auto-hide do trilho em páginas de artigo ([data-reading-root]). */
+export const READING_TOP_SHOW_PX = 80;
+export const READING_HIDE_DELTA_PX = 14;
+export const READING_SHOW_DELTA_PX = 10;
+export const READING_END_SHOW_PROGRESS = 96;
+
+export interface ReadingHideInput {
+  isReadingArticle: boolean;
+  menuOpen: boolean;
+  scrollY: number;
+  /** Acumulado do deslocamento na direção atual (> 0 descendo, < 0 subindo). */
+  accumulatedDelta: number;
+  progress: number;
+  currentlyHidden: boolean;
+}
+
+/**
+ * Decide se o trilho mobile recolhe durante a leitura de um post do blog.
+ * Sempre visível fora de artigos, com o menu aberto, no topo ou no fim da leitura.
+ */
+export function shouldHideDockForReading({
+  isReadingArticle,
+  menuOpen,
+  scrollY,
+  accumulatedDelta,
+  progress,
+  currentlyHidden,
+}: ReadingHideInput): boolean {
+  if (!isReadingArticle || menuOpen) return false;
+  if (scrollY <= READING_TOP_SHOW_PX || progress >= READING_END_SHOW_PROGRESS) return false;
+  if (accumulatedDelta >= READING_HIDE_DELTA_PX) return true;
+  if (accumulatedDelta <= -READING_SHOW_DELTA_PX) return false;
+  return currentlyHidden;
 }

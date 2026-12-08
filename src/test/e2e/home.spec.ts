@@ -30,6 +30,50 @@ test.describe("Navegação Principal", () => {
     await expect(page.locator("h1").first()).toHaveText("Blog");
   });
 
+  test("Deve exibir o menu principal na ordem e levar Blog para /blog", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "Menu principal de texto só existe no computador");
+    await page.goto("/");
+    await waitForHydration(page);
+
+    const nav = page.locator("[data-site-header]").getByRole("navigation", { name: "Principal" });
+    const labels = await nav.getByRole("link").allTextContents();
+    expect(labels).toEqual(["Sobre", "Projetos", "Blog", "Scripts", "Contato"]);
+
+    const blogLink = nav.getByRole("link", { name: "Blog" });
+    await expect(blogLink).toHaveAttribute("href", "/blog");
+    await blogLink.click();
+    await expect(page).toHaveURL(/\/blog\/?$/);
+    await expect(page.locator("h1").first()).toHaveText("Blog");
+    await expect(
+      page.locator("[data-site-header]").getByRole("link", { name: "Blog" })
+    ).toHaveAttribute("aria-current", "page");
+
+    // Na ilha de rolagem, o ícone acompanha a página/seção e Início leva de volta para a home
+    await page.goto("/sobre");
+    await waitForHydration(page);
+    await expect(page.locator(".g-island__badge")).toHaveAttribute("data-icon", "about");
+    await page.locator("#scroll-island-toggle").click();
+    const islandNav = page.locator("#scroll-island-menu");
+    expect(await islandNav.getByRole("link").allTextContents()).toEqual([
+      "Início",
+      "Sobre",
+      "Projetos",
+      "Blog",
+      "Scripts",
+      "Contato",
+    ]);
+    await islandNav.getByRole("link", { name: "Scripts" }).click();
+    await expect(page).toHaveURL(/\/scripts\/?$/);
+    await expect(page.locator(".g-island__badge")).toHaveAttribute("data-icon", "scripts");
+
+    await page.locator("#scroll-island-toggle").click();
+    await page.locator("#scroll-island-menu").getByRole("link", { name: "Início" }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
   test("Deve exibir a seção de contato com formulário e links", async ({ page }) => {
     await page.goto("/#contato");
 
@@ -146,33 +190,24 @@ test.describe("Navegação Principal", () => {
     await expect(stats.first()).toHaveAttribute("target", "_blank");
   });
 
-  test("Deve publicar, falhar, tentar de novo e ficar pronto na tela de exemplo", async ({
+  test("Deve abrir o disco de passagem na abertura sem o capítulo Estados e mostrar a grade piscante em Projetos", async ({
     page,
   }) => {
     await page.goto("/");
     await waitForHydration(page);
-    // Batida "vazio" do capítulo Estados: t = 3 na linha de 10 unidades da abertura
+
+    await expect(page.locator(".ab-demo")).toHaveCount(0);
+    await expect(page.locator(".ab-grid")).toHaveCount(0);
+    await expect(page.locator("#projetos .pj-grid--top canvas")).toHaveCount(1);
+    await expect(page.locator("#projetos .pj-grid--bottom canvas")).toHaveCount(1);
+    await expect(page.locator("#fim .fn-tag")).toHaveCount(7);
+
+    // No fim da abertura o Giro vai para a parada exit e o disco de papel cobre a tela.
     await page.evaluate(() => {
       const s = document.getElementById("hero") as HTMLElement;
-      window.scrollTo(0, (s.offsetHeight - window.innerHeight) * 0.3);
+      window.scrollTo(0, (s.offsetHeight - window.innerHeight) * 0.9);
     });
-    await expect(page.locator('.ab-demo [data-stop="card"]')).toHaveCount(1);
-    await expect(page.locator('.ab-demo [data-stop="card-done"]')).toHaveCount(0);
-
-    const status = page.getByText(/^estado: /).first();
-    const word = page.locator(".ab-demo .dm-word").first();
-    await expect(status).toHaveText("estado: vazio");
-    await expect(word).toHaveText("vazio");
-
-    await page.getByRole("button", { name: "Publicar", exact: true }).click();
-    await expect(status).toHaveText("estado: carregando");
-    await expect(word).toHaveText("carregando");
-    await expect(status).toHaveText("estado: erro", { timeout: 4000 });
-    await expect(word).toHaveText("erro");
-
-    await page.getByRole("button", { name: "Tentar de novo" }).click();
-    await expect(status).toHaveText("estado: carregando");
-    await expect(status).toHaveText("estado: pronto", { timeout: 4000 });
-    await expect(word).toHaveText("No ar.");
+    await expect(page.locator("html")).toHaveAttribute("data-giro-hand", "story");
+    await expect(page.locator("html")).toHaveAttribute("data-giro-stop", "exit");
   });
 });

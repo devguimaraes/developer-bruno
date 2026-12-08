@@ -9,7 +9,7 @@ import {
 } from "@/components/home/process-stage";
 import { calcProjectStep } from "@/components/home/project-stage";
 import { calcServiceStep } from "@/components/home/service-stage";
-import { calcOpeningStep } from "@/components/home/states-stage";
+import { calcOpeningStep } from "@/components/home/opening-stage";
 import { type Chapter, createChapter } from "./chapters";
 import { detectSurface } from "./giro-jump";
 import { getStorySignals } from "./story-signals";

@@ -1,0 +1,125 @@
+media:
+  input: public/uploads/blog
+  output: /uploads/blog
+
+settings:
+  commit:
+    templates:
+      create: "docs(blog): cria {filename} via Pages CMS"
+      update: "docs(blog): atualiza {filename} via Pages CMS"
+      delete: "docs(blog): remove {filename} via Pages CMS"
+      rename: "docs(blog): renomeia {oldFilename} para {newFilename} via Pages CMS"
+
+content:
+  - name: blog
+    label: Blog
+    type: collection
+    path: src/content/blog
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, featured]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Título
+        type: string
+        required: true
+      - name: date
+        label: Data
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: excerpt
+        label: Resumo
+        type: text
+        required: true
+      - name: readTime
+        label: Tempo de leitura
+        type: string
+        pattern:
+          regex: "^\\d+ min$"
+          message: "Use o formato 7 min"
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: author
+        label: Autor
+        type: string
+        default: "Bruno Guimarães"
+      - name: image
+        label: Capa
+        type: object
+        fields:
+          - name: type
+            label: Tipo de mídia
+            type: select
+            required: true
+            default: image
+            options:
+              values:
+                - name: image
+                  label: Imagem
+                - name: video
+                  label: Vídeo
+                - name: gif
+                  label: GIF (vídeo curto em loop, sem som)
+          - name: src
+            label: Arquivo
+            type: file
+            required: true
+            options:
+              categories: [image, video]
+              rename: true
+          - name: poster
+            label: Pôster do vídeo
+            type: image
+            options:
+              rename: true
+          - name: alt
+            label: Texto alternativo
+            type: string
+            required: true
+          - name: caption
+            label: Legenda
+            type: string
+          - name: credit
+            label: Crédito
+            type: string
+          - name: focus
+            label: Ponto focal do recorte (ex. left center)
+            type: string
+          - name: captions
+            label: Legendas do vídeo (.vtt, obrigatório em vídeo)
+            type: file
+            options:
+              rename: true
+          - name: ogImage
+            label: Imagem para redes sociais (PNG ou JPG, 1200 × 630)
+            type: image
+            options:
+              rename: true
+      - name: summary
+        label: Em 30 segundos
+        type: string
+        list:
+          max: 3
+      - name: coverWord
+        label: Palavra da capa tipográfica
+        type: string
+      - name: featured
+        label: Destaque
+        type: boolean
+        default: false
+      - name: body
+        label: Texto
+        type: rich-text
+        options:
+          format: markdown
+          rename: true

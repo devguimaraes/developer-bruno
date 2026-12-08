@@ -142,8 +142,9 @@ describe("Horizontal Rule (hr)", () => {
     const container = renderMarkdown(`<hr />`);
     const el = container.querySelector("hr") as HTMLElement;
     const style = getComputedStyle(el);
-    expect(style.marginTop).toBe("3rem");
-    expect(style.marginBottom).toBe("3rem");
+    // O jsdom 31 devolve o valor calculado em px, como o navegador: 3rem com a raiz em 16px.
+    expect(style.marginTop).toBe("48px");
+    expect(style.marginBottom).toBe("48px");
   });
 
   it("hr tem regra CSS com border: none e border-top customizado", () => {
@@ -166,12 +167,46 @@ describe("Imagens inline", () => {
     expect(radius).toBeGreaterThan(0);
   });
 
-  it("img tem border-top-width visível (≥ 1px)", () => {
+  it("img ocupa a largura da coluna com cantos de 14 px (desenho A · Pauta)", () => {
     const container = renderMarkdown(`<img src="/test.webp" alt="test" />`);
     const el = container.querySelector("img") as HTMLElement;
     const style = getComputedStyle(el);
-    const topWidth = Number.parseFloat(style.borderTopWidth);
-    expect(topWidth).toBeGreaterThanOrEqual(1);
+    expect(style.width).toBe("100%");
+    expect(style.borderRadius).toBe("14px");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Corpo, notas e marcação (#142)
+// ---------------------------------------------------------------------------
+describe("Corpo do post", () => {
+  it("o corpo segue --post-fs, que o A− / A+ define", () => {
+    const rule = findCssRule("[data-markdown-content]");
+    expect(rule?.style.getPropertyValue("font-size")).toBe("var(--post-body)");
+    expect(rule?.style.getPropertyValue("--post-body").trim()).toBe("var(--post-fs, 19px)");
+  });
+
+  it("o primeiro parágrafo é 3 px maior, também dentro do astro-slot", () => {
+    const rule = findCssRule("astro-slot > p:first-of-type");
+    expect(rule?.style.getPropertyValue("font-size")).toBe("calc(var(--post-body) + 3px)");
+  });
+
+  it("mark fica em lima e a referência de nota em mono", () => {
+    // Shorthand com var() não se expande no CSSOM: a conferência vai no texto da regra.
+    expect(findCssRule("[data-markdown-content] mark")?.cssText).toContain("var(--lima");
+    expect(findCssRule("a[data-footnote-ref]")?.cssText).toContain("var(--font-mono)");
+  });
+
+  it("a seção de notas do GFM ganha borda superior e o rótulo // fontes", () => {
+    const container = renderMarkdown(
+      `<section data-footnotes><h2 class="sr-only" id="footnote-label">Fontes</h2><ol><li>Nota.</li></ol></section>`
+    );
+    const section = container.querySelector("section") as HTMLElement;
+    expect(Number.parseFloat(getComputedStyle(section).borderTopWidth)).toBeGreaterThanOrEqual(1);
+    const label = findCssRule("section[data-footnotes]::before");
+    expect(label?.style.getPropertyValue("content")).toContain("// fontes");
+    const heading = container.querySelector("h2") as HTMLElement;
+    expect(getComputedStyle(heading).position).toBe("absolute");
   });
 });
 

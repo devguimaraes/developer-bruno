@@ -12,8 +12,8 @@ test.describe("Fluxo do Blog", () => {
     // O h1 da página de blog é "Blog" (i18n blog.heading)
     await expect(page.locator("h1").first()).toHaveText("Blog");
 
-    // Os cards de post são links <a> com href /blog/{slug}
-    const blogCards = page.locator("a[href^='/blog/']");
+    // Cada post da lista tem um link no título (h2 no destaque, h3 nas outras), com href /blog/{slug}
+    const blogCards = page.locator("main :is(h2, h3) > a[href^='/blog/']");
     await blogCards.first().waitFor({ state: "visible", timeout: 15000 });
     await expect(blogCards.first()).toBeVisible();
 
@@ -21,7 +21,7 @@ test.describe("Fluxo do Blog", () => {
     expect(initialCount).toBeGreaterThan(0);
 
     // Pega o título do primeiro post para comparar depois
-    const firstPostTitle = await blogCards.first().locator("h3").textContent();
+    const firstPostTitle = await blogCards.first().textContent();
 
     const postHref = await blogCards.first().getAttribute("href");
     expect(postHref).toMatch(/^\/blog\/.+/);
@@ -64,5 +64,27 @@ test.describe("Fluxo do Blog", () => {
     await page.goto("/blog/post-que-nao-existe");
     // Usa first() para evitar strict mode (há múltiplos elementos com "404")
     await expect(page.getByText(/404/i).first()).toBeVisible();
+  });
+
+  test.describe("no celular", () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+
+    test("Deve recolher o trilho ao rolar para baixo no post e revelar ao subir", async ({
+      page,
+    }) => {
+      const postHref = await page.locator("main a[href^='/blog/']").first().getAttribute("href");
+      if (!postHref) throw new Error("Post não encontrado");
+      await page.goto(postHref);
+      await waitForHydration(page);
+
+      const dock = page.locator(".g-dock");
+      await expect(dock).not.toHaveAttribute("data-hidden", "true");
+
+      await page.evaluate(() => window.scrollTo(0, 600));
+      await expect(dock).toHaveAttribute("data-hidden", "true");
+
+      await page.evaluate(() => window.scrollBy(0, -160));
+      await expect(dock).not.toHaveAttribute("data-hidden", "true");
+    });
   });
 });

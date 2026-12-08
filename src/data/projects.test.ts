@@ -66,7 +66,7 @@ describe("homeCases", () => {
 
   it("aponta para imagens que existem em public/", () => {
     for (const project of homeCases) {
-      for (const src of [project.image, project.bannerImage]) {
+      for (const src of [project.image, project.ogImage]) {
         if (!src) continue;
         expect(existsSync(`${publicDir}${src}`), src).toBe(true);
       }
