@@ -9,11 +9,33 @@ const STAGE_ENDS = [1.05, 2.1, 3.15] as const;
 const STAGE_TARGETS = [0.25, 1.35, 2.4, 3.6] as const;
 const STAGE_FACES: readonly GiroState[] = ["curious", "thinking", "loading", "celebrating"];
 
-/**
- * Ponto da linha do tempo em que o desenho de cada etapa está completo. A rolagem só escolhe a
- * etapa: a cena toca sozinha até este ponto, mesmo com a rolagem parada.
- */
-export const PROCESS_BEATS = [0.8, 1.95, 2.9, 3.95] as const;
+/** Quando a cena de uma etapa entra e sai na linha do tempo das batidas. */
+export interface ProcessSceneTiming {
+  /** Início da entrada. */
+  in: number;
+  /** Duração da entrada. */
+  inFor: number;
+  /**
+   * Ponto em que o desenho da etapa está completo. A rolagem só escolhe a etapa: a cena toca
+   * sozinha até este ponto, mesmo com a rolagem parada.
+   */
+  beat: number;
+  /** Início da saída; a última cena fica no palco. */
+  out?: number;
+}
+
+/** Uma cena por etapa, em ordem: conversa, desenho, código e entrega. */
+export const PROCESS_SCENES: readonly ProcessSceneTiming[] = [
+  { in: 0.05, inFor: 0.45, beat: 0.8, out: 1 },
+  { in: 1.2, inFor: 0.45, beat: 1.95, out: 2.1 },
+  { in: 2.3, inFor: 0.45, beat: 2.9, out: 3.1 },
+  { in: 3.3, inFor: 0.5, beat: 3.95 },
+];
+/** Duração da saída de cada cena. */
+export const PROCESS_SCENE_OUT_FOR = 0.3;
+
+/** Ponto da linha do tempo em que o desenho de cada etapa está completo. */
+export const PROCESS_BEATS: readonly number[] = PROCESS_SCENES.map(s => s.beat);
 /** Ponto da linha do tempo da etapa `stage`; -1 é o começo, antes de o capítulo entrar. */
 export function calcProcessBeatTime(stage: number): number {
   if (stage < 0) return 0;
@@ -65,7 +87,7 @@ export function calcProcessChapterStep(progress: number, covered = 1): ChapterSt
 
 /** Rolagem que leva à etapa `index`, dado o topo e o comprimento rolável do capítulo. */
 export function calcProcessScrollTop(index: number, chapterTop: number, chapterLen: number) {
-  const i = Math.max(0, Math.min(3, Math.floor(index)));
+  const i = Math.max(0, Math.min(PROCESS_SCENES.length - 1, Math.floor(index)));
   return chapterTop + (STAGE_TARGETS[i] / PROCESS_TOTAL) * chapterLen;
 }
 
