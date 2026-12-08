@@ -65,4 +65,26 @@ test.describe("Fluxo do Blog", () => {
     // Usa first() para evitar strict mode (há múltiplos elementos com "404")
     await expect(page.getByText(/404/i).first()).toBeVisible();
   });
+
+  test.describe("no celular", () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+
+    test("Deve recolher o trilho ao rolar para baixo no post e revelar ao subir", async ({
+      page,
+    }) => {
+      const postHref = await page.locator("main a[href^='/blog/']").first().getAttribute("href");
+      if (!postHref) throw new Error("Post não encontrado");
+      await page.goto(postHref);
+      await waitForHydration(page);
+
+      const dock = page.locator(".g-dock");
+      await expect(dock).not.toHaveAttribute("data-hidden", "true");
+
+      await page.evaluate(() => window.scrollTo(0, 600));
+      await expect(dock).toHaveAttribute("data-hidden", "true");
+
+      await page.evaluate(() => window.scrollBy(0, -160));
+      await expect(dock).not.toHaveAttribute("data-hidden", "true");
+    });
+  });
 });

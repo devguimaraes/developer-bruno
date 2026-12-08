@@ -235,6 +235,7 @@ const ptDictionary = {
   "contact.direct.copied": "Copiado",
   "contact.direct.copy_error": "Não deu para copiar. Selecione o e-mail acima.",
   "contact.direct.copy_error_hint": "Selecione o e-mail acima.",
+  "contact.direct.copy_failed": "Não deu para copiar",
   "contact.social.github": "GitHub",
   "contact.social.linkedin": "LinkedIn",
 
@@ -650,6 +651,7 @@ const enDictionary: Record<TranslationKey, string> = {
   "contact.direct.copied": "Copied",
   "contact.direct.copy_error": "Couldn't copy. Select the email above.",
   "contact.direct.copy_error_hint": "Select the email above.",
+  "contact.direct.copy_failed": "Couldn't copy",
   "contact.social.github": "GitHub",
   "contact.social.linkedin": "LinkedIn",
 

@@ -185,13 +185,13 @@ test.describe("Trilho de ícones", () => {
     await expect(page.locator(".g-dock")).toHaveAttribute("data-tone", "light");
   });
 
-  test("Deve ter seis ícones com o Giro no meio, e acender Blog no blog e Projetos no case", async ({
+  test("Deve ter quatro abas com o Giro no meio, e acender Blog no blog e Projetos no case", async ({
     page,
   }) => {
     await page.goto("/blog");
     await waitForHydration(page);
     const dock = page.locator(".g-dock");
-    await expect(dock.getByRole("link")).toHaveCount(6);
+    await expect(dock.getByRole("link")).toHaveCount(4);
     await expect(current(page)).toHaveAttribute("aria-label", "Blog");
     await expect(dock).toHaveAttribute("data-tone", "dark");
     await expect(dock).toHaveAttribute("data-stage", "false");
@@ -206,11 +206,14 @@ test.describe("Trilho de ícones", () => {
     await expect(current(page)).toHaveAttribute("aria-label", "Projetos");
   });
 
-  test("Deve levar Serviços para a home quando se está fora dela", async ({ page }) => {
+  test("Deve abrir o menu pelo Giro central e levar para Scripts", async ({ page }) => {
     await page.goto("/blog");
     await waitForHydration(page);
-    await page.getByRole("link", { name: "Serviços" }).click();
-    await expect(page).toHaveURL(/\/#servicos$/);
+    await page.locator("#dock-menu-toggle").click();
+    const sheet = page.locator("#dock-menu");
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("link", { name: /Scripts/ }).click();
+    await expect(page).toHaveURL(/\/scripts\/?$/);
   });
 
   test("Deve abrir a página Sobre pelo trilho e acender o ícone dela", async ({ page }) => {
