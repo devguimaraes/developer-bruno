@@ -9,8 +9,11 @@ export const COPIED_FEEDBACK_MS = 1800;
 type CopyStatus = "idle" | "copied" | "error";
 
 export interface CopyButtonProps {
-  /** Texto que vai para a área de transferência. */
-  value: string;
+  /**
+   * Texto que vai para a área de transferência, ou uma função que o busca no clique
+   * (ex.: o arquivo de um script), para não carregar o texto antes da hora.
+   */
+  value: string | (() => Promise<string>);
   copyLabel: string;
   copiedLabel: string;
   /** Texto curto no próprio botão, como "Não deu para copiar". */
@@ -40,7 +43,19 @@ export function CopyButton({
 
   async function handleClick() {
     try {
-      await navigator.clipboard.writeText(value);
+      if (typeof value === "string") {
+        await navigator.clipboard.writeText(value);
+      } else if (
+        typeof ClipboardItem === "function" &&
+        typeof navigator.clipboard.write === "function"
+      ) {
+        // A promessa vai dentro do ClipboardItem porque o Safari perde o gesto do clique
+        // depois de um await, e aí writeText falha.
+        const blob = value().then(text => new Blob([text], { type: "text/plain" }));
+        await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+      } else {
+        await navigator.clipboard.writeText(await value());
+      }
       setStatus("copied");
     } catch (error) {
       console.error("Failed to copy text:", error);

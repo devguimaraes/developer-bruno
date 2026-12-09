@@ -10,12 +10,22 @@ export const localizedTextSchema = z.object({
 
 export type LocalizedText = z.infer<typeof localizedTextSchema>;
 
-const textOrLocalizedSchema = z.union([z.string().min(1), localizedTextSchema]);
+export function normalizeLocalized(value: string | LocalizedText): LocalizedText {
+  return typeof value === "string" ? { pt: value, en: value } : value;
+}
+
+/** Links do meta.json viram href: só http e https. */
+const httpUrlSchema = z.url({ protocol: /^https?$/ });
+
+/** Aceita texto único ou por idioma no meta.json e entrega sempre `LocalizedText`. */
+const textOrLocalizedSchema = z
+  .union([z.string().min(1), localizedTextSchema])
+  .transform(normalizeLocalized);
 
 export const scriptNoteSchema = z.object({
   text: localizedTextSchema,
   linkLabel: localizedTextSchema.optional(),
-  linkHref: z.string().min(1).optional(),
+  linkHref: httpUrlSchema.optional(),
 });
 
 export type ScriptNote = z.infer<typeof scriptNoteSchema>;
@@ -24,15 +34,10 @@ export const scriptUsageStepSchema = z.object({
   text: localizedTextSchema,
   code: z.string().min(1).optional(),
   linkLabel: textOrLocalizedSchema.optional(),
-  linkHref: z.string().url().optional(),
+  linkHref: httpUrlSchema.optional(),
 });
 
-export interface ScriptUsageStep {
-  text: LocalizedText;
-  code?: string;
-  linkLabel?: LocalizedText;
-  linkHref?: string;
-}
+export type ScriptUsageStep = z.infer<typeof scriptUsageStepSchema>;
 
 export const scriptVariantMetaSchema = z.object({
   /** Extensão exibida no seletor e no cabeçalho, ex.: ".ps1", ".ts", ".sh". */
@@ -67,7 +72,7 @@ export const scriptMetaSchema = z.object({
   /** Nota complementar opcional com link (ex.: artigo relacionado). */
   note: scriptNoteSchema.optional(),
   /** Repositório ou arquivo no GitHub, quando público. */
-  githubUrl: z.string().url().optional(),
+  githubUrl: httpUrlSchema.optional(),
   /** Data de publicação em ISO (AAAA-MM-DD), usada para ordenação. */
   publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use data ISO AAAA-MM-DD"),
   /** Ordem manual opcional (menor aparece primeiro; sem ela, vale publishedAt desc). */
@@ -98,6 +103,8 @@ export interface ScriptVariant {
   requirements: LocalizedText[];
   os: ScriptOs[];
   usageSteps: ScriptUsageStep[];
+  /** URL do arquivo estático servido por `src/pages/scripts/[slug]/[file].ts`. */
+  fileHref: string;
   code: string;
   highlightedLines: HighlightedLine[];
   sizeBytes: number;
@@ -116,12 +123,19 @@ export interface ScriptEntry {
   variants: ScriptVariant[];
 }
 
+/** Variante sem o código: o que vai serializado nas props da island do detalhe. */
+export type ScriptDetailVariant = Omit<ScriptVariant, "code" | "highlightedLines">;
+
+export interface ScriptDetail extends Omit<ScriptEntry, "variants"> {
+  variants: ScriptDetailVariant[];
+}
+
 export interface ScriptListVariant {
   extension: string;
   file: string;
+  fileHref: string;
   requirements: LocalizedText[];
   os: ScriptOs[];
-  code: string;
   sizeLabel: string;
 }
 
@@ -149,15 +163,11 @@ export function toScriptListItem(entry: ScriptEntry): ScriptListItem {
       extension: variant.extension,
       file: variant.file,
       requirements: variant.requirements,
+      fileHref: variant.fileHref,
       os: variant.os,
-      code: variant.code,
       sizeLabel: variant.sizeLabel,
     })),
   };
-}
-
-export function normalizeLocalized(value: string | LocalizedText): LocalizedText {
-  return typeof value === "string" ? { pt: value, en: value } : value;
 }
 
 export function formatScriptSize(bytes: number): string {

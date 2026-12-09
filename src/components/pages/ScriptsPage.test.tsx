@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setLocale } from "@/lib/i18n";
-import type { ScriptEntry } from "@/lib/scripts/schema";
+import type { ScriptDetail, ScriptEntry } from "@/lib/scripts/schema";
 import ScriptDetailPage from "./ScriptDetailPage";
 import ScriptsPage from "./ScriptsPage";
 
@@ -26,6 +26,7 @@ const SAMPLE_SCRIPT: ScriptEntry = {
     {
       extension: ".ps1",
       file: "limpeza-windows-11.ps1",
+      fileHref: "/scripts/limpeza-windows-11/limpeza-windows-11.ps1",
       lang: "powershell",
       runtimeLabel: { pt: "PowerShell", en: "PowerShell" },
       requirements: [
@@ -53,6 +54,7 @@ const SAMPLE_SCRIPT: ScriptEntry = {
     {
       extension: ".bat",
       file: "limpeza-windows-11.bat",
+      fileHref: "/scripts/limpeza-windows-11/limpeza-windows-11.bat",
       lang: "bat",
       runtimeLabel: { pt: "Batch", en: "Batch" },
       requirements: [{ pt: "CMD", en: "CMD" }],
@@ -74,7 +76,15 @@ const SAMPLE_SCRIPT: ScriptEntry = {
   ],
 };
 
+const SAMPLE_DETAIL: ScriptDetail = {
+  ...SAMPLE_SCRIPT,
+  variants: SAMPLE_SCRIPT.variants.map(
+    ({ code: _code, highlightedLines: _lines, ...variant }) => variant
+  ),
+};
+
 afterEach(() => {
+  vi.unstubAllGlobals();
   act(() => {
     setLocale("pt");
   });
@@ -97,6 +107,8 @@ describe("ScriptsPage", () => {
   it("alterna variantes no card atualizando link, requisitos, tamanho e código copiado", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    const fetchMock = vi.fn().mockResolvedValue(new Response("@echo off\necho bat"));
+    vi.stubGlobal("fetch", fetchMock);
 
     render(<ScriptsPage scripts={[SAMPLE_SCRIPT]} />);
 
@@ -120,6 +132,7 @@ describe("ScriptsPage", () => {
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith("@echo off\necho bat");
     });
+    expect(fetchMock).toHaveBeenCalledWith("/scripts/limpeza-windows-11/limpeza-windows-11.bat");
   });
 
   it("traduz rótulos e metadados ao trocar o idioma para inglês", () => {
@@ -132,37 +145,38 @@ describe("ScriptsPage", () => {
 });
 
 describe("ScriptDetailPage", () => {
-  it("carrega a variante da query ?ext= e permite trocar de extensão e baixar o arquivo", () => {
-    vi.useFakeTimers();
-    try {
-      window.history.replaceState({}, "", "/scripts/limpeza-windows-11?ext=bat");
-      const createObjectURL = vi.fn(() => "blob:mock-url");
-      const revokeObjectURL = vi.fn();
-      Object.defineProperty(URL, "createObjectURL", { value: createObjectURL, configurable: true });
-      Object.defineProperty(URL, "revokeObjectURL", { value: revokeObjectURL, configurable: true });
-      const anchorClick = vi
-        .spyOn(HTMLAnchorElement.prototype, "click")
-        .mockImplementation(() => {});
+  it("carrega a variante da query ?ext= no primeiro render e baixa o arquivo estático", () => {
+    window.history.replaceState({}, "", "/scripts/limpeza-windows-11?ext=bat");
 
-      render(<ScriptDetailPage script={SAMPLE_SCRIPT} />);
+    const { container } = render(
+      <ScriptDetailPage script={SAMPLE_DETAIL}>
+        <pre data-script-variant=".ps1">ps1</pre>
+        <pre data-script-variant=".bat" hidden>
+          bat
+        </pre>
+      </ScriptDetailPage>
+    );
 
-      expect(screen.getByRole("heading", { name: "Como usar (Batch)" })).toBeTruthy();
-      expect(screen.getByText("// limpeza-windows-11.bat")).toBeTruthy();
-      expect(screen.getByText("2 linhas")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Como usar (Batch)" })).toBeTruthy();
+    expect(screen.getByText("// limpeza-windows-11.bat")).toBeTruthy();
+    expect(screen.getByText("2 linhas")).toBeTruthy();
 
-      fireEvent.click(screen.getByRole("button", { name: "Baixar limpeza-windows-11.bat" }));
-      expect(createObjectURL).toHaveBeenCalledTimes(1);
-      expect(anchorClick).toHaveBeenCalledTimes(1);
-      expect(revokeObjectURL).not.toHaveBeenCalled();
-      vi.advanceTimersByTime(1000);
-      expect(revokeObjectURL).toHaveBeenCalledWith("blob:mock-url");
+    const download = screen.getByRole("link", { name: "Baixar limpeza-windows-11.bat" });
+    expect(download.getAttribute("href")).toBe(
+      "/scripts/limpeza-windows-11/limpeza-windows-11.bat"
+    );
+    expect(download.getAttribute("download")).toBe("limpeza-windows-11.bat");
 
-      const switcher = screen.getByRole("group", { name: "Versões de limpeza-windows-11" });
-      fireEvent.click(within(switcher).getByRole("button", { name: ".ps1" }));
-      expect(screen.getByRole("heading", { name: "Como usar (PowerShell)" })).toBeTruthy();
-      expect(window.location.search).toBe("?ext=ps1");
-    } finally {
-      vi.useRealTimers();
-    }
+    const block = (ext: string) =>
+      container.querySelector<HTMLElement>(`[data-script-variant="${ext}"]`);
+    expect(block(".bat")?.hidden).toBe(false);
+    expect(block(".ps1")?.hidden).toBe(true);
+
+    const switcher = screen.getByRole("group", { name: "Versões de limpeza-windows-11" });
+    fireEvent.click(within(switcher).getByRole("button", { name: ".ps1" }));
+    expect(screen.getByRole("heading", { name: "Como usar (PowerShell)" })).toBeTruthy();
+    expect(window.location.search).toBe("?ext=ps1");
+    expect(block(".ps1")?.hidden).toBe(false);
+    expect(block(".bat")?.hidden).toBe(true);
   });
 });

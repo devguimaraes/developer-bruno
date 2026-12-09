@@ -90,4 +90,36 @@ test.describe("Página Scripts", () => {
     );
     expect(overflows).toBe(false);
   });
+
+  test("Deve baixar o arquivo estático pelo link de download do detalhe", async ({ page }) => {
+    await page.goto("/scripts/windows-11-cleanup");
+    await waitForHydration(page);
+    const link = page.getByRole("link", { name: "Baixar windows-11-cleanup.ps1" });
+    await expect(link).toHaveAttribute("download", "windows-11-cleanup.ps1");
+
+    const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
+    expect(download.suggestedFilename()).toBe("windows-11-cleanup.ps1");
+    await expect(page).toHaveURL(/\/scripts\/windows-11-cleanup\/?$/);
+  });
+
+  test("Deve copiar o código da listagem buscando o arquivo no clique", async ({
+    page,
+    context,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "Permissão de área de transferência só no Chromium");
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/scripts");
+    await waitForHydration(page);
+
+    const fileRequest = page.waitForRequest(
+      /\/scripts\/windows-11-cleanup\/windows-11-cleanup\.ps1$/
+    );
+    await page.getByRole("button", { name: "Copiar código de windows-11-cleanup.ps1" }).click();
+    await fileRequest;
+    await expect(page.getByRole("button", { name: "Copiado" }).first()).toBeVisible();
+
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toContain("Test-IsAdministrator");
+  });
 });

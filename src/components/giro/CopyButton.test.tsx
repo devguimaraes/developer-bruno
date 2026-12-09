@@ -101,3 +101,51 @@ describe("CopyButton — falha", () => {
     expect(errorSpy).toHaveBeenCalledWith("Failed to copy text:", expect.any(Error));
   });
 });
+
+describe("CopyButton — valor buscado no clique", () => {
+  it("copia o texto que a função devolve", async () => {
+    const load = vi.fn().mockResolvedValue("conteúdo do arquivo");
+    render(<CopyButton {...props} value={load} />);
+    await clicarNoBotao("Copiar link");
+
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(writeText).toHaveBeenCalledWith("conteúdo do arquivo");
+    expect(screen.getByRole("button", { name: "Link copiado" })).toBeTruthy();
+  });
+
+  it("entrega a promessa ao ClipboardItem quando o navegador tem a API", async () => {
+    class FakeClipboardItem {
+      constructor(readonly items: Record<string, Promise<Blob>>) {}
+    }
+    const write = vi
+      .fn<(items: FakeClipboardItem[]) => Promise<void>>()
+      .mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText, write },
+      configurable: true,
+    });
+    vi.stubGlobal("ClipboardItem", FakeClipboardItem);
+    try {
+      render(<CopyButton {...props} value={() => Promise.resolve("via item")} />);
+      await clicarNoBotao("Copiar link");
+
+      expect(writeText).not.toHaveBeenCalled();
+      const [item] = write.mock.calls[0]?.[0] ?? [];
+      const blob = await item?.items["text/plain"];
+      expect(await blob?.text()).toBe("via item");
+      expect(screen.getByRole("button", { name: "Link copiado" })).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("mostra o erro e a instrução quando a busca falha", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<CopyButton {...props} value={() => Promise.reject(new Error("404"))} />);
+    await clicarNoBotao("Copiar link");
+
+    expect(writeText).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Não deu para copiar" })).toBeTruthy();
+    expect(screen.getByText(HINT)).toBeTruthy();
+  });
+});
